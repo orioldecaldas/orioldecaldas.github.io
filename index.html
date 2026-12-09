@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oriol de Caldas · Soporte IT y proyectos</title>
+<meta name="description" content="Oriol de Caldas: técnico de soporte IT (Windows, Windows Server, Microsoft 365) con formación en ciberseguridad. Proyectos propios: Cimas, Lester, Mis finanzas y MandoTV.">
+<meta name="theme-color" content="#0c1116">
+<meta property="og:title" content="Oriol de Caldas · Soporte IT y proyectos">
+<meta property="og:description" content="Soporte IT, sistemas y ciberseguridad. Y en mi tiempo libre, construyo mis propias herramientas.">
+<meta property="og:image" content="img/oriol.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c1116; --bg2:#111820; --card:#151e27; --line:#223040;
+  --ink:#eef2f5; --ink2:#a9b6c2; --ink3:#6f7f8e;
+  --acc:#ff6b3d; --acc2:#ffb86b; --teal:#5ec4b6;
+  --r:18px;
+  --disp:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%;display:block}
+::selection{background:var(--acc);color:#111}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+
+/* ---------- fondo topográfico ---------- */
+#topo{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(1200px 700px at 75% 10%,rgba(255,107,61,.10),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(94,196,182,.07),transparent 60%)}
+main,header,footer{position:relative;z-index:2}
+
+/* ---------- cabecera ---------- */
+header{position:fixed;top:0;left:0;right:0;z-index:10;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.solid{background:rgba(12,17,22,.82);backdrop-filter:blur(12px);border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{font:800 22px/1 var(--disp);letter-spacing:.02em;text-decoration:none;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.nav ul{display:flex;gap:30px;list-style:none}
+.nav ul a{text-decoration:none;color:var(--ink2);font-weight:500;font-size:16px;transition:color .2s}
+.nav ul a:hover,.nav ul a.on{color:var(--ink)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 15px var(--body);cursor:pointer}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:48px;padding-top:110px;padding-bottom:60px}
+.kicker{font:500 14px/1 var(--mono);color:var(--acc2);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.kicker::before{content:"";width:28px;height:1px;background:var(--acc2)}
+h1{font:800 clamp(64px,10.5vw,152px)/.86 var(--disp);text-transform:uppercase;letter-spacing:-.01em}
+h1 .l2{display:block;padding-left:.55em;color:transparent;-webkit-text-stroke:2px var(--ink)}
+.role{margin-top:26px;font:600 clamp(20px,2.2vw,26px)/1.3 var(--body);color:var(--ink)}
+.lead{margin-top:14px;max-width:560px;color:var(--ink2);font-size:19px}
+.ctas{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font:600 17px/1 var(--body);text-decoration:none;transition:transform .2s,background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:var(--acc);color:#1a0d07}
+.btn.pri:hover{background:#ff8259}
+.btn.sec{border:1px solid #3a4a5b;color:var(--ink)}
+.btn.sec:hover{border-color:var(--ink2)}
+.portrait{position:relative;justify-self:end;width:min(380px,100%)}
+.portrait .ring{position:relative;aspect-ratio:1;border-radius:50%;padding:10px;background:conic-gradient(from 210deg,var(--acc),var(--acc2),var(--teal),var(--acc));animation:spin 14s linear infinite}
+.portrait .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:6px solid var(--bg);animation:spin 14s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badges{display:flex;justify-content:space-between;gap:12px;margin-top:22px;font-size:15px;color:var(--ink2)}
+.badges span{display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(94,196,182,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(94,196,182,0)}100%{box-shadow:0 0 0 0 rgba(94,196,182,0)}}
+.alt-chip{position:absolute;left:-26px;bottom:72px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:500 13px/1.3 var(--mono);color:var(--ink2);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.alt-chip b{display:block;color:var(--ink);font:700 22px/1.1 var(--disp);letter-spacing:.02em}
+.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:500 12px var(--mono);color:var(--ink3);letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- secciones ---------- */
+section{padding:110px 0}
+.sec-head{display:flex;align-items:baseline;gap:18px;margin-bottom:54px}
+.sec-head .n{font:500 14px var(--mono);color:var(--acc)}
+h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
+.sub{color:var(--ink2);max-width:640px;margin-top:-30px;margin-bottom:50px}
+
+/* sobre mí */
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:start}
+.about p{font-size:21px;line-height:1.55;color:var(--ink)}
+.about p+p{margin-top:18px;color:var(--ink2);font-size:19px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.stat b{display:block;font:800 54px/1 var(--disp);color:var(--ink)}
+.stat b small{font-size:26px;color:var(--ink3)}
+.stat span{display:block;margin-top:8px;color:var(--ink2);font-size:15px;line-height:1.35}
+.traits{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.trait{border-top:2px solid var(--acc);padding-top:16px}
+.trait h3{font:700 22px/1.2 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.trait p{font-size:16px!important;color:var(--ink2)!important;margin-top:6px!important;line-height:1.5!important}
+
+/* proyectos */
+.proj{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:56px 0;border-top:1px solid var(--line)}
+.proj:nth-child(even) .proj-vis{order:-1}
+.proj .num{font:500 14px var(--mono);color:var(--ink3)}
+.proj h3{font:800 clamp(46px,5.5vw,72px)/.95 var(--disp);text-transform:uppercase;margin-top:10px}
+.proj .tag{color:var(--acc2);font-weight:600;font-size:19px;margin-top:8px}
+.meta{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 32px;margin:22px 0;font-size:15px}
+.meta dt{font:500 12px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.08em}
+.meta dd{color:var(--ink)}
+.proj p.desc{color:var(--ink2)}
+.proj ul.pts{list-style:none;margin-top:16px;display:grid;gap:8px}
+.proj ul.pts li{position:relative;padding-left:24px;color:var(--ink2);font-size:16.5px}
+.proj ul.pts li::before{content:"";position:absolute;left:0;top:.62em;width:12px;height:2px;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{font:500 13px var(--mono);padding:6px 11px;border-radius:8px;background:#1b2631;border:1px solid var(--line);color:#c9d4de}
+.links{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;align-items:center}
+.links a{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:16px;text-decoration:none;padding:11px 18px;border-radius:999px;border:1px solid #3a4a5b;transition:border-color .2s,background .2s}
+.links a:hover{border-color:var(--ink2)}
+.links a.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.links a.main:hover{background:#fff}
+.links .priv{font:500 13px var(--mono);color:var(--ink3);display:flex;align-items:center;gap:8px}
+.links svg{width:17px;height:17px}
+
+.proj-vis{position:relative;min-height:440px;display:flex;align-items:center;justify-content:center;border-radius:28px;background:linear-gradient(160deg,#16212c,#0f161d);border:1px solid var(--line);overflow:hidden;padding:36px}
+.proj-vis .lbl{position:absolute;left:18px;bottom:14px;font:500 11px var(--mono);color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+
+/* marco de móvil */
+.phone{width:210px;max-width:100%;border-radius:30px;padding:8px;background:#05080b;border:1px solid #2c3a48;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.phone>*{border-radius:23px;overflow:hidden}
+.phone.wide{width:240px}
+.phones{display:flex;gap:22px;align-items:center}
+.phones .phone:first-child{transform:rotate(-4deg) translateY(14px)}
+.phones .phone:last-child{transform:rotate(3deg) translateY(-10px)}
+.phone img{width:100%;height:auto}
+
+/* Lester */
+.lester{width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px}
+.mic{display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.mic i{width:46px;height:46px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none;box-shadow:0 0 0 0 rgba(255,107,61,.5);animation:micp 2s infinite}
+.mic i svg{width:22px;height:22px;color:#1a0d07}
+@keyframes micp{70%{box-shadow:0 0 0 14px rgba(255,107,61,0)}100%{box-shadow:0 0 0 0 rgba(255,107,61,0)}}
+.wave{display:flex;align-items:center;gap:4px;height:40px;flex:1}
+.wave b{flex:1;background:linear-gradient(var(--acc2),var(--acc));border-radius:3px;height:20%;animation:wv 1.1s ease-in-out infinite}
+@keyframes wv{50%{height:100%}}
+.msg{max-width:85%;padding:11px 15px;border-radius:16px;font-size:15.5px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.msg.show{opacity:1;transform:none}
+.msg.me{align-self:flex-end;background:#26323f;border-bottom-right-radius:5px}
+.msg.bot{align-self:flex-start;background:rgba(255,107,61,.12);border:1px solid rgba(255,107,61,.3);border-bottom-left-radius:5px}
+.msg.bot::before{content:"Lester";display:block;font:500 11px var(--mono);color:var(--acc2);margin-bottom:3px;letter-spacing:.06em;text-transform:uppercase}
+
+/* Finanzas */
+.fin{background:#0d1320;padding:18px 16px 20px;font-size:13px}
+.fin .top{display:flex;justify-content:space-between;color:#9fb0c8;font-size:12px}
+.fin .tot{margin-top:14px;background:#1b2a48;border-radius:16px;padding:16px}
+.fin .tot small{color:#9fb0c8}
+.fin .tot b{display:block;font:800 34px/1.1 var(--disp)}
+.fin .acc{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #2c3d5e;color:#cdd8ea}
+.fin .acc b{font-size:14px;display:block;color:#fff}
+.fin h4{margin:16px 0 8px;font:700 15px var(--body)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px}
+.bar i{display:block}
+.legend{display:grid;gap:6px;margin-top:10px;color:#cdd8ea}
+.legend div{display:flex;justify-content:space-between}
+.legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:var(--c)}
+.goal{margin-top:14px;background:#141d2e;border-radius:12px;padding:12px}
+.goal .g{height:6px;border-radius:3px;background:#24324a;margin-top:8px;overflow:hidden}
+.goal .g i{display:block;height:100%;width:62%;background:var(--teal)}
+
+/* Mando */
+.remote{background:#121a22;padding:22px 18px;display:grid;gap:16px;justify-items:center}
+.remote .row{display:flex;gap:10px;width:100%;justify-content:space-between}
+.rb{border:none;background:#1f2b37;color:var(--ink);border-radius:12px;padding:9px 0;font:600 12px var(--body);flex:1;cursor:pointer;transition:background .15s,transform .1s}
+.rb:hover{background:#2a3948}.rb:active,.rb.hit{background:var(--acc);color:#1a0d07;transform:scale(.95)}
+.pad{position:relative;width:150px;height:150px;border-radius:50%;background:#1f2b37}
+.pad .rb{position:absolute;width:44px;height:44px;border-radius:50%;padding:0;font-size:15px;background:transparent}
+.pad .u{top:4px;left:53px}.pad .d{bottom:4px;left:53px}.pad .l{left:4px;top:53px}.pad .r{right:4px;top:53px}
+.pad .ok{top:40px;left:40px;width:70px;height:70px;background:#2c3c4c;font-weight:700}
+.colors{display:flex;gap:10px;width:100%}
+.colors i{flex:1;height:8px;border-radius:4px}
+.power{width:40px;height:40px;border-radius:50%;background:#3a1f1a;color:var(--acc);display:grid;place-items:center;font-size:18px}
+.tv-ip{font:500 11px var(--mono);color:var(--ink3)}
+
+/* trayectoria */
+.path{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.path h3{font:700 15px var(--mono);color:var(--ink3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:22px}
+.tl{list-style:none;position:relative;padding-left:28px}
+.tl::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--acc),var(--line))}
+.tl li{position:relative;padding-bottom:30px}
+.tl li::before{content:"";position:absolute;left:-28px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--acc)}
+.tl li.now::before{background:var(--acc)}
+.tl .when{font:500 13px var(--mono);color:var(--acc2)}
+.tl h4{font:700 26px/1.15 var(--disp);text-transform:uppercase;letter-spacing:.01em;margin-top:4px}
+.tl .org{color:var(--ink);font-weight:600}
+.tl p{color:var(--ink2);font-size:16px;margin-top:6px}
+.langs{display:grid;gap:10px;margin-top:8px}
+.langs div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+.langs span{color:var(--ink2)}
+
+/* herramientas */
+.kit{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.kit div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:border-color .25s,transform .25s}
+.kit div:hover{border-color:#3a4a5b;transform:translateY(-3px)}
+.kit h3{font:700 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.kit h3 i{font-style:normal;font:500 12px var(--mono);color:var(--acc)}
+.kit p{color:var(--ink2);font-size:16px;margin-top:12px;line-height:1.55}
+
+/* contacto */
+.contact{text-align:center;padding:140px 0 120px}
+.contact h2{font-size:clamp(56px,10vw,140px);line-height:.88}
+.contact h2 span{color:var(--acc)}
+.contact p{color:var(--ink2);max-width:560px;margin:24px auto 0;font-size:20px}
+.contact .ctas{justify-content:center}
+.copy{background:none;border:1px solid #3a4a5b;color:var(--ink);cursor:pointer}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--ink3);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* animación de entrada */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .nav ul{display:none;position:absolute;top:72px;left:0;right:0;flex-direction:column;gap:0;background:rgba(12,17,22,.97);border-bottom:1px solid var(--line);padding:8px 24px 16px}
+  .nav ul.open{display:flex}
+  .nav ul a{display:block;padding:12px 0;font-size:18px}
+  .menu-btn{display:block}
+  .hero{grid-template-columns:1fr;padding-top:120px;gap:40px}
+  .portrait{justify-self:start;width:min(300px,80%)}
+  .alt-chip{left:auto;right:-20px}
+  .about,.path{grid-template-columns:1fr}
+  .traits{grid-template-columns:1fr}
+  .proj{grid-template-columns:1fr;gap:32px}
+  .proj:nth-child(even) .proj-vis{order:0}
+  .kit{grid-template-columns:1fr 1fr}
+  .scroll-hint{display:none}
+}
+@media (max-width:600px){
+  body{font-size:17px}
+  .wrap{width:min(1180px,100% - 32px)}
+  section{padding:80px 0}
+  .kit{grid-template-columns:1fr}
+  .meta{grid-template-columns:1fr 1fr}
+  .proj-vis{min-height:380px;padding:24px}
+  .phone{width:170px}
+  .phone.wide{width:228px}
+  .phones{gap:12px}
+  .remote{padding:18px 12px}
+  .remote .row{gap:6px}
+  h1 .l2{-webkit-text-stroke:1.5px var(--ink)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .msg{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="topo" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header id="hdr">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Inicio">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M2 27 L12 11 L17 18 L21 13 L30 27 Z" fill="#ff6b3d"/><path d="M12 11 L14.6 15.2 L12 14 L9.6 15 Z" fill="#fff"/></svg>
+      Oriol de Caldas
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menú</button>
+    <ul id="menu">
+      <li><a href="#sobre-mi">Sobre mí</a></li>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#trayectoria">Trayectoria</a></li>
+      <li><a href="#herramientas">Herramientas</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="wrap hero" aria-label="Presentación">
+    <div>
+      <div class="kicker rv">Soporte IT · Sistemas · Ciberseguridad</div>
+      <h1 class="rv">Oriol<span class="l2">de Caldas</span></h1>
+      <p class="role rv">Técnico de soporte IT en Windows, Windows Server y Microsoft 365.</p>
+      <p class="lead rv">Llevo unos dos años resolviendo incidencias de usuarios y tengo un máster en ciberseguridad. En mi tiempo libre construyo mis propias herramientas: un asistente de voz para el PC, una app de finanzas y un mapa 3D de las montañas que subo.</p>
+      <div class="ctas rv">
+        <a class="btn pri" href="mailto:orioldecaldas@gmail.com">Escríbeme</a>
+        <a class="btn sec" href="#proyectos">Ver proyectos ↓</a>
+      </div>
+    </div>
+    <div class="portrait rv">
+      <div class="ring"><img src="img/oriol.jpg" alt="Retrato de Oriol de Caldas" width="400" height="400"></div>
+      <div class="alt-chip" aria-hidden="true">Mi techo<b>2.910 m</b>Puigmal</div>
+      <div class="badges">
+        <span>Ripollet (Barcelona)</span>
+        <span><i class="dot"></i>Abierto a nuevas oportunidades</span>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true">Desliza</div>
+  </section>
+
+  <!-- ============ SOBRE MÍ ============ -->
+  <section id="sobre-mi" class="wrap">
+    <div class="sec-head rv"><span class="n">01</span><h2>Sobre mí</h2></div>
+    <div class="about">
+      <div class="rv">
+        <p>Me gusta que las cosas funcionen, y si no funcionan, entender por qué. Es lo que hago cada día en soporte: atender por teléfono, correo o en remoto, gestionar tickets y dejar documentada la solución para que la próxima vez sea más rápida.</p>
+        <p>Me formé con un CFGM en SMR, un CFGS en ASIR y un máster en ciberseguridad. He pasado por migraciones a Microsoft Entra ID, administración de usuarios y licencias en Microsoft 365, MFA y soporte de software de gestión para clientes externos. Fuera del trabajo, programo herramientas que uso a diario y salgo a la montaña.</p>
+      </div>
+      <div class="stats rv">
+        <div class="stat"><b>~2<small> años</small></b><span>de experiencia en soporte IT</span></div>
+        <div class="stat"><b>4</b><span>empresas, entre trabajo y prácticas</span></div>
+        <div class="stat"><b>4</b><span>proyectos propios que uso cada día</span></div>
+        <div class="stat"><b>11</b><span>cimas hechas, registradas en Cimas</span></div>
+      </div>
+      <div class="traits rv">
+        <div class="trait"><h3>Trato con usuarios</h3><p>Explico los problemas técnicos sin tecnicismos y con paciencia, por teléfono, correo o en remoto.</p></div>
+        <div class="trait"><h3>Documentación</h3><p>Cada incidencia resuelta queda escrita: procedimientos claros que sirven al equipo.</p></div>
+        <div class="trait"><h3>Autonomía</h3><p>Acostumbrado a trabajar en remoto, organizarme solo y sacar las cosas adelante.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROYECTOS ============ -->
+  <section id="proyectos" class="wrap">
+    <div class="sec-head rv"><span class="n">02</span><h2>Proyectos</h2></div>
+    <p class="sub rv">Herramientas que he construido para resolver problemas míos. Todas funcionan y las uso de verdad.</p>
+
+    <div class="projects">
+      <!-- Cimas -->
+      <article class="proj">
+        <div class="rv">
+          <span class="num">01 / 04</span>
+          <h3>Cimas</h3>
+          <p class="tag">Mis cumbres y las montañas del mundo en 3D</p>
+          <dl class="meta">
+            <div><dt>Año</dt><dd>2026</dd></div>
+            <div><dt>Tipo</dt><dd>Proyecto personal</dd></div>
+            <div><dt>Enfoque</dt><dd>Datos geográficos y 3D</dd></div>
+          </dl>
+          <p class="desc">Una app web instalable para llevar el registro de las cimas que subo, explorar las siguientes y verlas en relieve real sobre imagen de satélite.</p>
+          <ul class="pts">
+            <li>Más de 170 cimas con datos cruzados de Wikidata, OpenStreetMap, Wikimedia Commons y Wikiloc.</li>
+            <li>Vista 3D de cada pico con Three.js: relieve, luz solar ajustable y calidad hasta 4K.</li>
+            <li>Funciona sin cobertura gracias a un service worker que guarda la app y el mapa.</li>
+          </ul>
+          <div class="chips"><span>JavaScript</span><span>Three.js</span><span>Python</span><span>PWA</span><span>Wikidata</span><span>OpenStreetMap</span></div>
+          <div class="links">
+            <a class="main" href="https://orioldecaldas.github.io/cimas/" target="_blank" rel="noopener">Abrir la app ↗</a>
+            <a href="https://github.com/orioldecaldas/cimas" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ver el código</a>
+          </div>
+        </div>
+        <div class="proj-vis rv">
+          <div class="phones">
+            <div class="phone"><div><img src="img/cimas-mapa.jpg" alt="Mapa de Cimas con las montañas sobre imagen de satélite" loading="lazy"></div></div>
+            <div class="phone"><div><img src="img/cimas-3d.jpg" alt="Vista 3D del Puigmal en Cimas" loading="lazy"></div></div>
+          </div>
+          <span class="lbl">Capturas reales</span>
+        </div>
+      </article>
+
+      <!-- Lester -->
+      <article class="proj">
+        <div class="rv">
+          <span class="num">02 / 04</span>
+          <h3>Lester</h3>
+          <p class="tag">Asistente de voz que controla mi PC</p>
+          <dl class="meta">
+            <div><dt>Año</dt><dd>2026</dd></div>
+            <div><dt>Tipo</dt><dd>Proyecto personal</dd></div>
+            <div><dt>Enfoque</dt><dd>Automatización y voz</dd></div>
+          </dl>
+          <p class="desc">Un asistente al estilo Jarvis que escucha, entiende órdenes en español y actúa sobre el PC y sobre mis servicios.</p>
+          <ul class="pts">
+            <li>Reconocimiento de voz en local con Whisper y voz natural con ElevenLabs.</li>
+            <li>Abre y cierra programas, pone Netflix o YouTube, ajusta el brillo y bloquea la pantalla.</li>
+            <li>Recordatorios, notas, Google Calendar, resumen del correo y gastos por voz.</li>
+            <li>Control desde el móvil con una web en la red local, protegida con clave.</li>
+          </ul>
+          <div class="chips"><span>Python</span><span>faster-whisper</span><span>ElevenLabs</span><span>Google Calendar API</span><span>IMAP</span><span>Windows</span></div>
+          <div class="links"><span class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Código privado: se conecta a mis cuentas</span></div>
+        </div>
+        <div class="proj-vis rv">
+          <div class="lester" id="lester">
+            <div class="mic"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></i>
+              <div class="wave" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+            <div class="msg me">Lester, buenos días</div>
+            <div class="msg bot">Buenos días. Hoy hacen 14 grados y tienes 2 eventos en el calendario.</div>
+            <div class="msg me">Apunta un gasto de 12 euros en Mercadona</div>
+            <div class="msg bot">Hecho: 12 € en Mercadona. Lo verás en tu app de finanzas.</div>
+            <div class="msg me">¿Tengo correos?</div>
+            <div class="msg bot">Tienes 3 correos nuevos. El más reciente es de tu banco.</div>
+          </div>
+          <span class="lbl">Conversación de ejemplo</span>
+        </div>
+      </article>
+
+      <!-- Finanzas -->
+      <article class="proj">
+        <div class="rv">
+          <span class="num">03 / 04</span>
+          <h3>Mis finanzas</h3>
+          <p class="tag">App de presupuesto personal con base de datos propia</p>
+          <dl class="meta">
+            <div><dt>Año</dt><dd>2026</dd></div>
+            <div><dt>Tipo</dt><dd>Proyecto personal</dd></div>
+            <div><dt>Enfoque</dt><dd>Web app con backend</dd></div>
+          </dl>
+          <p class="desc">Una app para el móvil que me dice cuánto dinero tengo, cuánto puedo gastar hoy y cuánto me quedará a final de mes.</p>
+          <ul class="pts">
+            <li>Cuentas, pagos fijos, próximos cobros, gasto por categorías, histórico y objetivos de ahorro.</li>
+            <li>Login y datos en Supabase (PostgreSQL) con seguridad por fila: cada usuario solo ve lo suyo.</li>
+            <li>Los gastos entran solos con un atajo de Apple Pay o por voz desde Lester.</li>
+          </ul>
+          <div class="chips"><span>JavaScript</span><span>Supabase</span><span>PostgreSQL</span><span>Row Level Security</span><span>PWA</span><span>Atajos de iOS</span></div>
+          <div class="links"><span class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>Código privado: contiene datos personales</span></div>
+        </div>
+        <div class="proj-vis rv">
+          <div class="phone wide"><div class="fin" aria-label="Ilustración de la app Mis finanzas con datos de ejemplo">
+            <div class="top"><span>Mis finanzas</span><span>● Sincronizado</span></div>
+            <div class="tot"><small>Dinero total</small><b>2.450,00 €</b>
+              <div class="acc"><span>Cuenta 1<b>1.620,00 €</b></span><span>Cuenta 2<b>830,00 €</b></span></div></div>
+            <h4>En qué se va el dinero</h4>
+            <div class="bar"><i style="flex:38;background:#6c8cff"></i><i style="flex:24;background:#ff9f5a"></i><i style="flex:20;background:#5ec4b6"></i><i style="flex:18;background:#c77dff"></i></div>
+            <div class="legend">
+              <div><span style="--c:#6c8cff">Comida</span><span>228 €</span></div>
+              <div><span style="--c:#ff9f5a">Transporte</span><span>144 €</span></div>
+              <div><span style="--c:#5ec4b6">Ocio</span><span>120 €</span></div>
+              <div><span style="--c:#c77dff">Otros</span><span>108 €</span></div>
+            </div>
+            <div class="goal"><div style="display:flex;justify-content:space-between"><span>Objetivo: viaje</span><span>62 %</span></div><div class="g"><i></i></div></div>
+          </div></div>
+          <span class="lbl">Ilustración · datos de ejemplo</span>
+        </div>
+      </article>
+
+      <!-- MandoTV -->
+      <article class="proj">
+        <div class="rv">
+          <span class="num">04 / 04</span>
+          <h3>MandoTV</h3>
+          <p class="tag">El móvil como mando de mi tele</p>
+          <dl class="meta">
+            <div><dt>Año</dt><dd>2026</dd></div>
+            <div><dt>Tipo</dt><dd>Proyecto personal</dd></div>
+            <div><dt>Enfoque</dt><dd>Redes y protocolos</dd></div>
+          </dl>
+          <p class="desc">Perdí el mando de una tele Panasonic Viera, así que me hice uno: un pequeño servidor en Python y una web para el móvil.</p>
+          <ul class="pts">
+            <li>Encuentra la tele sola en la red local y recuerda su dirección MAC.</li>
+            <li>Envía las teclas con el protocolo de control de la tele (UPnP / SOAP).</li>
+            <li>Mando completo: cruceta, volumen, canales, números, colores y reproducción.</li>
+          </ul>
+          <div class="chips"><span>Python</span><span>UPnP</span><span>SOAP</span><span>HTTP</span><span>HTML / CSS</span></div>
+          <div class="links"><span class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Código: próximamente en GitHub</span></div>
+        </div>
+        <div class="proj-vis rv">
+          <div class="phone wide"><div class="remote" id="remote" aria-label="Ilustración del mando: puedes pulsar los botones">
+            <div class="row"><span class="power" aria-hidden="true">⏻</span><span class="tv-ip">TV · 192.168.1.50</span></div>
+            <div class="row"><button class="rb">Entrada</button><button class="rb">Apps</button><button class="rb">Guía</button></div>
+            <div class="pad"><button class="rb u" aria-label="Arriba">▲</button><button class="rb l" aria-label="Izquierda">◀</button><button class="rb ok">OK</button><button class="rb r" aria-label="Derecha">▶</button><button class="rb d" aria-label="Abajo">▼</button></div>
+            <div class="row"><button class="rb">Vol −</button><button class="rb">Silencio</button><button class="rb">Vol +</button></div>
+            <div class="row"><button class="rb">Volver</button><button class="rb">Menú</button><button class="rb">Salir</button></div>
+            <div class="colors" aria-hidden="true"><i style="background:#e5484d"></i><i style="background:#3fb950"></i><i style="background:#e3b341"></i><i style="background:#4c8dff"></i></div>
+          </div></div>
+          <span class="lbl">Ilustración interactiva</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ TRAYECTORIA ============ -->
+  <section id="trayectoria" class="wrap">
+    <div class="sec-head rv"><span class="n">03</span><h2>Trayectoria</h2></div>
+    <div class="path">
+      <div class="rv">
+        <h3>Experiencia</h3>
+        <ol class="tl">
+          <li class="now"><span class="when">Jul 2026 – actualidad</span><h4>Helpdesk IT</h4><span class="org">Timestamp España</span>
+            <p>Soporte a usuarios de las oficinas de Barcelona: hardware, software y red. Gestión de tickets, puesta en marcha de equipos y administración de Microsoft 365 (altas, bajas, licencias, Teams y MFA).</p></li>
+          <li><span class="when">Oct 2025 – Jul 2026</span><h4>Técnico de TI</h4><span class="org">Infomed</span>
+            <p>Soporte técnico a usuarios y clientes, mantenimiento de equipos y software, incluido el programa de gestión Gesden.</p></li>
+          <li><span class="when">Prácticas · 6 meses</span><h4>Migración a Entra ID</h4><span class="org">Seidor</span>
+            <p>Migración de usuarios y equipos a Azure AD (Microsoft Entra ID), con soporte a los usuarios durante el cambio y documentación del proceso.</p></li>
+          <li><span class="when">Prácticas · 6 meses</span><h4>Soporte técnico</h4><span class="org">Merchanservis</span>
+            <p>Incidencias de hardware y software, mantenimiento de equipos y apoyo en sistemas y redes.</p></li>
+        </ol>
+      </div>
+      <div class="rv">
+        <h3>Formación</h3>
+        <ol class="tl">
+          <li><span class="when">Máster</span><h4>Ciberseguridad</h4><span class="org">CETI, Monlau</span></li>
+          <li><span class="when">CFGS</span><h4>ASIR</h4><span class="org">Administración de Sistemas Informáticos en Red · Monlau</span></li>
+          <li><span class="when">CFGM</span><h4>SMR</h4><span class="org">Sistemas Microinformáticos y Redes</span></li>
+        </ol>
+        <h3 style="margin-top:20px">Idiomas</h3>
+        <div class="langs">
+          <div><b>Español</b><span>Nativo</span></div>
+          <div><b>Catalán</b><span>Nativo</span></div>
+          <div><b>Inglés</b><span>Medio</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HERRAMIENTAS ============ -->
+  <section id="herramientas" class="wrap">
+    <div class="sec-head rv"><span class="n">04</span><h2>Herramientas</h2></div>
+    <div class="kit">
+      <div class="rv"><h3><i>01</i>Sistemas</h3><p>Windows 10/11, Windows Server, Active Directory, Azure AD / Microsoft Entra ID.</p></div>
+      <div class="rv"><h3><i>02</i>Microsoft 365</h3><p>Exchange Online, Teams, gestión de usuarios y licencias.</p></div>
+      <div class="rv"><h3><i>03</i>Soporte</h3><p>Atención en remoto, tickets (ServiceDesk), configuración de equipos, hardware, software y documentación técnica.</p></div>
+      <div class="rv"><h3><i>04</i>Redes</h3><p>TCP/IP, DHCP, DNS, VPN (FortiClient / FortiGate), switching y cableado estructurado.</p></div>
+      <div class="rv"><h3><i>05</i>Seguridad</h3><p>MFA, Microsoft Defender y la base del máster en ciberseguridad.</p></div>
+      <div class="rv"><h3><i>06</i>Código</h3><p>PowerShell y Python para automatizar. JavaScript, HTML/CSS, Three.js, Supabase y Git en mis proyectos.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACTO ============ -->
+  <section id="contacto" class="wrap contact">
+    <h2 class="rv">¿Hablamos<span>?</span></h2>
+    <p class="rv">Si buscas a alguien para soporte IT o sistemas, en remoto, o quieres saber más de algún proyecto, escríbeme.</p>
+    <div class="ctas rv">
+      <a class="btn pri" href="mailto:orioldecaldas@gmail.com">orioldecaldas@gmail.com</a>
+      <button class="btn copy" id="copyMail" type="button">Copiar correo</button>
+      <a class="btn sec" href="https://www.linkedin.com/in/oriol-de-caldas-hidalgo" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn sec" href="https://github.com/orioldecaldas" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap"><span>© 2026 Oriol de Caldas · Ripollet (Barcelona)</span><a href="#top">Volver arriba ↑</a></div>
+</footer>
+
+<script>
+/* ---------- curvas de nivel animadas (marching squares sobre ruido) ---------- */
+(() => {
+  const cv = document.getElementById('topo'), ctx = cv.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, cols, rows, cell, field, dpr;
+  // ruido de valor suavizado
+  const P = new Uint8Array(512); { const p = [...Array(256).keys()]; for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [p[i], p[j]] = [p[j], p[i]]; } for (let i = 0; i < 512; i++) P[i] = p[i & 255]; }
+  const fade = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+  const h3 = (x, y, z) => P[(P[(P[x & 255] + y) & 255] + z) & 255] / 255;
+  function noise(x, y, z) {
+    const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), fx = fade(x - X), fy = fade(y - Y), fz = fade(z - Z);
+    const a = lerp(lerp(h3(X, Y, Z), h3(X + 1, Y, Z), fx), lerp(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), fx), fy);
+    const b = lerp(lerp(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), fx), lerp(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), fx), fy);
+    return lerp(a, b, fz);
+  }
+  const fbm = (x, y, z) => noise(x, y, z) * .6 + noise(x * 2.1, y * 2.1, z) * .28 + noise(x * 4.3, y * 4.3, z) * .12;
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cell = W < 700 ? 16 : 14; cols = Math.ceil(W / cell) + 1; rows = Math.ceil(H / cell) + 1;
+    field = new Float32Array(cols * rows);
+  }
+  let mx = -1e4, my = -1e4, sc = 0;
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  addEventListener('scroll', () => { sc = scrollY; }, { passive: true });
+  const LEVELS = 14;
+  function draw(t) {
+    const z = t * 0.00004, oy = sc * 0.0012;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+      const x = i * cell, y = j * cell;
+      let v = fbm(i * cell * 0.0022, j * cell * 0.0022 + oy, z);
+      const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+      v += 0.16 * Math.exp(-d2 / 26000);   // pequeño "pico" bajo el ratón
+      field[j * cols + i] = v;
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (let k = 1; k < LEVELS; k++) {
+      const th = 0.12 + k * (0.8 / LEVELS);
+      const major = k % 4 === 0;
+      ctx.beginPath();
+      for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+        const a = field[j * cols + i], b = field[j * cols + i + 1], c = field[(j + 1) * cols + i + 1], d = field[(j + 1) * cols + i];
+        const idx = (a > th) << 3 | (b > th) << 2 | (c > th) << 1 | (d > th);
+        if (idx === 0 || idx === 15) continue;
+        const x = i * cell, y = j * cell;
+        const T = [x + cell * (th - a) / (b - a), y], R = [x + cell, y + cell * (th - b) / (c - b)],
+              B = [x + cell * (th - d) / (c - d), y + cell], L = [x, y + cell * (th - a) / (d - a)];
+        const seg = (p, q) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); };
+        switch (idx) {
+          case 1: case 14: seg(L, B); break; case 2: case 13: seg(B, R); break;
+          case 3: case 12: seg(L, R); break; case 4: case 11: seg(T, R); break;
+          case 6: case 9: seg(T, B); break; case 7: case 8: seg(L, T); break;
+          case 5: seg(L, T); seg(B, R); break; case 10: seg(T, R); seg(L, B); break;
+        }
+      }
+      const hi = k / LEVELS;
+      ctx.strokeStyle = major ? `rgba(255,140,90,${0.10 + hi * 0.16})` : `rgba(140,190,200,${0.05 + hi * 0.08})`;
+      ctx.lineWidth = major ? 1.3 : 0.8;
+      ctx.stroke();
+    }
+  }
+  size(); addEventListener('resize', size);
+  if (reduce) { draw(0); return; }
+  let last = 0;
+  function loop(t) { if (t - last > 33) { draw(t); last = t; } requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- cabecera, menú y sección activa ---------- */
+const hdr = document.getElementById('hdr');
+addEventListener('scroll', () => hdr.classList.toggle('solid', scrollY > 40), { passive: true });
+const menu = document.getElementById('menu'), mb = document.getElementById('menuBtn');
+mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.remove('open'); mb.setAttribute('aria-expanded', false); }));
+const links = [...menu.querySelectorAll('a')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('section[id]').forEach(s => spy.observe(s));
+
+/* ---------- aparición al hacer scroll ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+/* ---------- conversación de Lester ---------- */
+(() => {
+  const box = document.getElementById('lester'), msgs = [...box.querySelectorAll('.msg')];
+  const bars = box.querySelectorAll('.wave b'); bars.forEach((b, i) => b.style.animationDelay = (i * 0.07) + 's');
+  let started = false;
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !started) { started = true; msgs.forEach((m, i) => setTimeout(() => m.classList.add('show'), 400 + i * 900)); }
+  }), { threshold: .4 }).observe(box);
+})();
+
+/* ---------- mando: los botones se iluminan ---------- */
+(() => {
+  const btns = [...document.querySelectorAll('#remote .rb')];
+  let i = 0;
+  const seq = ['Vol +', 'Vol +', '▶', 'OK', 'Menú'];
+  setInterval(() => {
+    if (document.hidden) return;
+    const label = seq[i++ % seq.length];
+    const b = btns.find(x => x.textContent.trim() === label); if (!b) return;
+    b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 220);
+  }, 1400);
+})();
+
+/* ---------- copiar correo ---------- */
+document.getElementById('copyMail').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText('orioldecaldas@gmail.com'); e.target.textContent = 'Copiado ✓'; }
+  catch { e.target.textContent = 'orioldecaldas@gmail.com'; }
+  setTimeout(() => e.target.textContent = 'Copiar correo', 2200);
+});
+</script>
+</body>
+</html>
