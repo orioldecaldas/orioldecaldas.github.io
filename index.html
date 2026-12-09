@@ -177,6 +177,7 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .card::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .3s;background:radial-gradient(380px circle at var(--mx,50%) var(--my,50%),rgba(255,107,61,.16),transparent 45%)}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,160,110,.8),transparent 50%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .card:hover::before,.card:hover::after{opacity:1}
+.scrolling .card,.scrolling .contact h2{pointer-events:none}
 .stat{padding:24px}
 .stat b{display:block;font:800 54px/1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
 .stat b small{font-size:26px;color:var(--ink3)}
@@ -332,7 +333,15 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .kit .card:hover .ico{transform:rotate(-8deg) scale(1.12)}
 
 /* nieve cerca de la cima */
-#snow{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#snow{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;opacity:0;visibility:hidden;contain:strict}
+#snow .sw{position:absolute;inset:0;will-change:transform}
+#snow i{position:absolute;left:-60px;right:-60px;top:-480px;bottom:-480px;will-change:transform;animation:fall var(--t) linear infinite}
+#snow i:nth-child(1){--t:13s;--h:300px;background:radial-gradient(circle at 82px 77px,rgba(238,242,245,0.55) 0.9px,transparent 1.7px),radial-gradient(circle at 12px 37px,rgba(238,242,245,0.55) 1.0px,transparent 1.8px),radial-gradient(circle at 24px 187px,rgba(238,242,245,0.55) 0.9px,transparent 1.7px),radial-gradient(circle at 232px 259px,rgba(238,242,245,0.55) 0.8px,transparent 1.6px),radial-gradient(circle at 22px 222px,rgba(238,242,245,0.55) 0.9px,transparent 1.7px),radial-gradient(circle at 61px 46px,rgba(238,242,245,0.55) 0.9px,transparent 1.7px),radial-gradient(circle at 15px 289px,rgba(238,242,245,0.55) 0.7px,transparent 1.5px);background-size:240px 300px}
+#snow i:nth-child(2){--t:9s;--h:380px;background:radial-gradient(circle at 114px 322px,rgba(238,242,245,0.7) 1.4px,transparent 2.2px),radial-gradient(circle at 31px 295px,rgba(238,242,245,0.7) 1.4px,transparent 2.2px),radial-gradient(circle at 25px 113px,rgba(238,242,245,0.7) 1.1px,transparent 1.9px),radial-gradient(circle at 68px 148px,rgba(238,242,245,0.7) 1.3px,transparent 2.1px),radial-gradient(circle at 276px 60px,rgba(238,242,245,0.7) 1.4px,transparent 2.2px),radial-gradient(circle at 286px 349px,rgba(238,242,245,0.7) 1.2px,transparent 2.0px);background-size:320px 380px}
+#snow i:nth-child(3){--t:7s;--h:460px;background:radial-gradient(circle at 297px 292px,rgba(238,242,245,0.85) 2.0px,transparent 2.8px),radial-gradient(circle at 190px 49px,rgba(238,242,245,0.85) 1.9px,transparent 2.7px),radial-gradient(circle at 32px 288px,rgba(238,242,245,0.85) 1.6px,transparent 2.4px),radial-gradient(circle at 105px 254px,rgba(238,242,245,0.85) 2.0px,transparent 2.8px);background-size:420px 460px}
+@keyframes fall{to{transform:translateY(var(--h))}}
+#snow .sway{position:absolute;inset:0;animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 /* onda al hacer clic en el fondo */
 .ripple{position:fixed;left:0;top:0;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:1px solid rgba(255,140,90,.7);pointer-events:none;z-index:3;transform:scale(.15);opacity:.9;animation:ripple .7s var(--ease) forwards}
 .ripple.r2{animation-delay:.08s;border-color:rgba(238,242,245,.35)}
@@ -344,10 +353,10 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .wpt.show{opacity:1;transform:translate(0,-50%) scale(1);transition:opacity .25s var(--ease-text),transform .5s var(--ease-back)}
 /* contacto / cima */
 .contact{text-align:center;padding:150px 0 130px;position:relative}
-.summit{display:flex;width:max-content;align-items:center;gap:10px;font:500 13px var(--mono);color:var(--acc2);letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,184,107,.35);border-radius:999px;padding:8px 16px;margin:0 auto 28px}
-.summit{position:relative}
-.summit svg{width:16px;height:18px;transform-origin:50% 100%;overflow:visible}
-.summit.plant svg{animation:plant .75s both}
+.contact .summit{display:flex;width:max-content;align-items:center;gap:10px;font:500 13px var(--mono);color:var(--acc2);letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(255,184,107,.35);border-radius:999px;padding:8px 16px;margin:0 auto 28px}
+.contact .summit{position:relative}
+.contact .summit svg{width:16px;height:18px;transform-origin:50% 100%;overflow:visible}
+.contact .summit.plant svg{animation:plant .75s both}
 @keyframes plant{
   0%{transform:translateY(-46px);opacity:0;animation-timing-function:cubic-bezier(.5,0,.75,0)}
   12%{opacity:1}
@@ -355,7 +364,7 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
   55%{transform:translateY(0) scale(1.2,.8)}
   75%{transform:scale(.96,1.05)}
   100%{transform:none}}
-.summit.shake{animation:shake .2s .34s}
+.contact .summit.shake{animation:shake .2s .34s}
 @keyframes shake{25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
 .puff{position:absolute;left:22px;top:60%;width:5px;height:5px;border-radius:50%;background:#eef2f5;pointer-events:none;opacity:0;animation:puff .6s var(--ease) forwards}
 @keyframes puff{0%{opacity:.95;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
@@ -440,7 +449,7 @@ footer a:hover{color:var(--acc)}
   <svg class="flag" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 30V1" stroke="#eef2f5" stroke-width="2"/><path class="flag-cloth" d="M3 2h20l-5 6 5 6H3z" fill="#ff6b3d"/></svg>
   <div class="me" id="altiMe"><b></b><div class="read"><span id="altiNum">0 m</span><small id="altiName">Ripollet</small></div></div>
 </nav>
-<canvas id="snow" aria-hidden="true"></canvas>
+<div id="snow" aria-hidden="true"><div class="sw" id="snowWind"><div class="sway"><i></i><i></i><i></i></div></div></div>
 <div class="wpt" id="wpt" aria-hidden="true"></div>
 <div class="alti-pill" id="altiPill" aria-hidden="true"><i></i><span id="pillNum">0 m</span></div>
 
@@ -980,6 +989,10 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
 }), { rootMargin: '-45% 0px -50% 0px' });
 $$('section[id]').forEach(s => spy.observe(s));
 
+/* ---------- sin efectos de hover mientras se hace scroll ---------- */
+{ let st = 0; const root = document.documentElement;
+  addEventListener('scroll', () => { if (!st) root.classList.add('scrolling'); clearTimeout(st); st = setTimeout(() => { root.classList.remove('scrolling'); st = 0; }, 160); }, { passive: true }); }
+
 /* ---------- escalonado desde el centro en las rejillas ---------- */
 $$('.stats, .kit').forEach(g => {
   const items = $$(':scope > .rv', g), n = items.length, mid = (n - 1) / 2;
@@ -999,31 +1012,20 @@ $$('.stats, .kit').forEach(g => {
   }, 450));
 })();
 
-/* ---------- nieve que aparece al acercarte a la cima ---------- */
+/* ---------- nieve que aparece al acercarte a la cima (capas que solo se desplazan) ---------- */
 (() => {
-  const cv = $('#snow'); if (!cv || reduce) return;
-  const ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, clean = true, lastPx = P.sx, wind = 0;
-  const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); addEventListener('resize', size);
-  const N = innerWidth < 700 ? 55 : 110;
-  const fl = Array.from({ length: N }, (_, i) => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 1.8, v: .35 + Math.random() * .7, ph: Math.random() * 6.28, k: i / N }));
-  (function loop(t) {
-    const amt = clamp((S.prog - .62) / .33, 0, 1);
-    wind = lerp(wind, clamp((P.sx - lastPx) * .12, -3, 3), .05); lastPx = P.sx;
-    if (amt <= 0) { if (!clean) { ctx.clearRect(0, 0, W, H); clean = true; } }
-    else {
-      clean = false; ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#eef2f5';
-      for (const f of fl) {
-        f.y += f.v; f.x += Math.sin(t / 1600 + f.ph) * .35 + wind * f.r * .5;
-        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } if (f.x > W + 4) f.x = -4; if (f.x < -4) f.x = W + 4;
-        if (f.k > amt) continue;
-        ctx.globalAlpha = (.25 + f.r * .22) * Math.min(1, amt * 1.5);
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-    }
+  const box = $('#snow'), wind = $('#snowWind'); if (!box || reduce) return;
+  let op = -1, wx = 0, lastPx = P.sx;
+  (function loop() {
+    const amt = clamp((S.prog - .62) / .33, 0, 1), o = Math.round(amt * 20) / 20;
+    if (o !== op) { op = o; box.style.opacity = o; box.style.visibility = o > 0 ? 'visible' : 'hidden'; }
+    if (o > 0) {
+      const target = clamp((P.sx - lastPx) * 2.5, -40, 40); lastPx = P.sx;
+      const nx = lerp(wx, target, .04);
+      if (Math.abs(nx - wx) > .05) { wx = nx; wind.style.transform = `translateX(${wx.toFixed(1)}px)`; }
+    } else lastPx = P.sx;
     requestAnimationFrame(loop);
-  })(performance.now());
+  })();
 })();
 
 /* ---------- aparición al hacer scroll ---------- */
