@@ -86,7 +86,7 @@ header.hide{transform:translateY(-100%)}
 .menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 12px;font:500 15px var(--body);cursor:pointer}
 
 /* ---------- hero ---------- */
-.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:48px;padding-top:110px;padding-bottom:170px}
+.hero{position:relative;min-height:100svh;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:48px;padding-top:96px;padding-bottom:215px}
 .kicker{font:500 14px/1 var(--mono);color:var(--acc2);letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .kicker::before{content:"";width:28px;height:1px;background:var(--acc2)}
 .type::after{content:"▍";color:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
@@ -125,16 +125,17 @@ h1 .l2 .c.hot{-webkit-text-stroke-color:var(--acc)}
 .badges span{display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(94,196,182,.6);animation:pulse 2.4s infinite;flex:none}
 @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(94,196,182,0)}100%{box-shadow:0 0 0 0 rgba(94,196,182,0)}}
-.alt-chip{position:absolute;left:-30px;bottom:86px;background:rgba(21,30,39,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font:500 13px/1.3 var(--mono);color:var(--ink2);box-shadow:0 14px 40px rgba(0,0,0,.4);transform:translateZ(70px);animation:float 5s ease-in-out infinite}
-.alt-chip b{display:block;color:var(--ink);font:700 22px/1.1 var(--disp);letter-spacing:.02em}
-.chip2{left:auto;right:-24px;bottom:auto;top:18px;animation-delay:-2.5s}
-.chip2 b{color:var(--teal)}
 @keyframes float{50%{translate:0 -10px}}
 .ridges{position:absolute;left:50%;bottom:0;width:100vw;height:260px;transform:translateX(-50%);pointer-events:none;z-index:-1;overflow:hidden}
 .ridges svg{position:absolute;left:-5%;bottom:0;width:110%;height:100%;will-change:transform}
 .ridge-line{fill:none;stroke:var(--acc);stroke-width:1.5;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.6s var(--ease) .6s forwards;opacity:.8}
 @keyframes draw{to{stroke-dashoffset:0}}
-.peak-mark{opacity:0;animation:fadeUp .8s var(--ease) 2.6s forwards}
+.r1wrap{position:absolute;inset:0;will-change:transform}
+.pk{position:absolute;translate:-50% -100%;display:flex;flex-direction:column;align-items:center;opacity:0;animation:fadeUp .8s var(--ease) forwards;animation-delay:calc(2s + var(--i) * .18s)}
+.pk span{font:500 11px/1.25 var(--mono);color:var(--ink3);letter-spacing:.04em;text-align:center;white-space:nowrap}
+.pk span b{display:block;font-weight:500;color:var(--ink2)}
+.pk i{display:block;width:1px;height:16px;margin-top:5px;background:linear-gradient(rgba(169,182,194,.5),rgba(169,182,194,.15))}
+.pk i::after{content:"";display:block;width:5px;height:5px;margin:14px 0 0 -2px;border-radius:50%;background:var(--ink2)}
 .scroll-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font:500 11px var(--mono);color:var(--ink3);letter-spacing:.14em;text-transform:uppercase}
 .mouse{width:22px;height:34px;border:1.5px solid var(--ink3);border-radius:12px;position:relative}
 .mouse::after{content:"";position:absolute;left:50%;top:7px;width:3px;height:7px;margin-left:-1.5px;border-radius:2px;background:var(--acc);animation:wheel 1.6s ease-in-out infinite}
@@ -165,7 +166,7 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .stat{padding:24px}
 .stat b{display:block;font:800 54px/1 var(--disp);color:var(--ink);font-variant-numeric:tabular-nums}
 .stat b small{font-size:26px;color:var(--ink3)}
-.stat span{display:block;margin-top:8px;color:var(--ink2);font-size:15px;line-height:1.35}
+.stat > span{display:block;margin-top:8px;color:var(--ink2);font-size:15px;line-height:1.35}
 .traits{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
 .trait{position:relative;padding-top:16px}
 .trait::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;transition:transform 1.1s var(--ease) var(--d,0s)}
@@ -174,12 +175,13 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .trait p{font-size:16px!important;color:var(--ink2)!important;margin-top:6px!important;line-height:1.5!important}
 
 /* marquesina */
-.marq{position:relative;z-index:2;padding:26px 0;border-block:1px solid var(--line);background:rgba(17,24,32,.6);backdrop-filter:blur(4px);overflow:hidden}
+.marq{position:relative;z-index:2;padding:22px 0;border-block:1px solid var(--line);overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 .marq .row{display:flex;white-space:nowrap;will-change:transform}
-.marq .row+.row{margin-top:10px}
-.marq span{font:800 clamp(30px,4vw,54px)/1 var(--disp);text-transform:uppercase;padding-right:.6em;color:var(--ink)}
-.marq span.o{color:transparent;-webkit-text-stroke:1.2px var(--ink3)}
-.marq span i{font-style:normal;color:var(--acc);padding-left:.6em}
+.marq .row+.row{margin-top:14px}
+.marq span{display:inline-flex;align-items:center;gap:36px;padding-right:36px;font:500 14px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.marq span::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--acc);opacity:.7}
+.marq .row+.row span{color:var(--ink3)}
+.marq .row+.row span::after{background:var(--ink3)}
 
 /* proyectos */
 .proj{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;padding:70px 0;border-top:1px solid var(--line)}
@@ -343,8 +345,6 @@ footer a:hover{color:var(--acc)}
   .menu-btn{display:block}
   .hero{grid-template-columns:1fr;padding-top:120px;gap:44px;padding-bottom:200px}
   .portrait{justify-self:start;width:min(300px,78%)}
-  .alt-chip{left:auto;right:-30px;bottom:60px}
-  .chip2{right:auto;left:-14px;top:-6px;bottom:auto}
   .about,.path{grid-template-columns:1fr}
   .traits{grid-template-columns:1fr}
   .proj{grid-template-columns:minmax(0,1fr);gap:32px}
@@ -368,17 +368,17 @@ footer a:hover{color:var(--acc)}
   .phone.wide{width:228px}
   .phones{gap:10px;max-width:100%}
   .phones .phone{width:min(160px,41vw)}
-  .alt-chip{right:-6px}
   .remote{padding:18px 12px}
   .remote .row{gap:6px}
   h1 .l2{-webkit-text-stroke:1.5px var(--ink)}
   .tv{display:none}
   .ridges{height:170px}
+  .pk.minor{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv,.split .wi,h1 .ch,.hero-in,.msg,.proj ul.pts li{opacity:1!important;transform:none!important}
-  .ridge-line{stroke-dashoffset:0}.peak-mark{opacity:1}
+  .ridge-line{stroke-dashoffset:0}.pk{opacity:1}
   .tl li{opacity:1}
 }
 </style>
@@ -434,8 +434,6 @@ footer a:hover{color:var(--acc)}
       <div class="tilt3d" id="tilt">
         <div class="orbit" aria-hidden="true"></div>
         <div class="ring" id="pring"><img src="img/oriol.jpg" alt="Retrato de Oriol de Caldas" width="400" height="400"></div>
-        <div class="alt-chip" aria-hidden="true">Mi techo<b>2.910 m</b>Puigmal</div>
-        <div class="alt-chip chip2" aria-hidden="true">Cimas<b>11</b>hechas</div>
       </div>
       <div class="badges">
         <span>Ripollet (Barcelona)</span>
@@ -445,7 +443,7 @@ footer a:hover{color:var(--acc)}
     <div class="ridges" aria-hidden="true">
       <svg id="r3" viewBox="0 0 1600 260" preserveAspectRatio="none"><path fill="#121a22"/></svg>
       <svg id="r2" viewBox="0 0 1600 260" preserveAspectRatio="none"><path fill="#0f161d"/></svg>
-      <svg id="r1" viewBox="0 0 1600 260" preserveAspectRatio="none"><path fill="#0c1116"/><path class="ridge-line"/><g class="peak-mark"><line stroke="#eef2f5" stroke-width="1.5"/><path fill="#ff6b3d"/><text fill="#a9b6c2" font-family="IBM Plex Mono, monospace" font-size="13"></text></g></svg>
+      <div class="r1wrap" id="r1wrap"><svg id="r1" viewBox="0 0 1600 260" preserveAspectRatio="none"><path fill="#0c1116"/><path class="ridge-line"/></svg></div>
     </div>
     <div class="scroll-hint" aria-hidden="true"><div class="mouse"></div>Empieza la subida</div>
   </section>
@@ -474,8 +472,8 @@ footer a:hover{color:var(--acc)}
 
   <!-- marquesina -->
   <div class="marq" aria-hidden="true">
-    <div class="row" data-dir="-1"><span>Windows Server<i>✦</i></span><span class="o">Microsoft 365<i>✦</i></span><span>Active Directory<i>✦</i></span><span class="o">Entra ID<i>✦</i></span><span>Redes<i>✦</i></span><span class="o">Ciberseguridad<i>✦</i></span></div>
-    <div class="row" data-dir="1"><span class="o">Python<i>✦</i></span><span>PowerShell<i>✦</i></span><span class="o">JavaScript<i>✦</i></span><span>Three.js<i>✦</i></span><span class="o">Supabase<i>✦</i></span><span>Git<i>✦</i></span></div>
+    <div class="row" data-dir="-1"><span>Windows Server</span><span>Microsoft 365</span><span>Active Directory</span><span>Entra ID</span><span>Redes</span><span>Ciberseguridad</span><span>Soporte remoto</span><span>Exchange Online</span></div>
+    <div class="row" data-dir="1"><span>Python</span><span>PowerShell</span><span>JavaScript</span><span>Three.js</span><span>Supabase</span><span>PostgreSQL</span><span>Git</span><span>HTML / CSS</span></div>
   </div>
 
   <!-- ============ PROYECTOS ============ -->
@@ -767,17 +765,23 @@ const ridgeEls = [];
     const pts = [];
     for (let x = 0; x <= W; x += 10) {
       let y = base;
-      peaks.forEach(([px, ph, pw]) => { y -= ph * Math.exp(-((x - px) ** 2) / (2 * pw * pw)); });
+      peaks.forEach(([px, ph, pw, sharp]) => { const d = x - px; y -= sharp ? ph * Math.exp(-Math.abs(d) / pw) * (1 + 0.08 * Math.sin(d * 0.21)) : ph * Math.exp(-(d * d) / (2 * pw * pw)); });
       y += Math.sin(x * 0.013 + seed) * amp + Math.sin(x * 0.041 + seed * 2) * amp * 0.45 + Math.sin(x * 0.11 + seed * 3) * amp * 0.15;
       pts.push([x, clamp(y, 6, H)]);
     }
     return pts;
   };
   const toD = (pts, close) => 'M' + pts.map(p => p[0] + ' ' + p[1].toFixed(1)).join(' L') + (close ? ` L${W} ${H} L0 ${H} Z` : '');
+  // mis cimas hechas, de menos a más altas, como una subida de izquierda a derecha
+  const mine = [
+    ['La Mola', 1104, 130, 1, 58], ["Turó de l'Home", 1706, 355, 0, 80], ['Taga', 2040, 585, 1, 66],
+    ['Pedraforca', 2506, 815, 0, 52], ['Bastiments', 2881, 1050, 1, 74], ['Puigmal', 2910, 1285, 0, 90],
+  ];
+  const pkPeaks = mine.map(([, alt, x, , w]) => [x, 30 + (alt - 1000) / 1910 * 105, w, true]);
   const layers = [
     { id: 'r3', pts: mk(1.3, 150, 26, [[300, 70, 120], [900, 90, 160], [1400, 60, 110]]), k: 0.35, mx: 18 },
     { id: 'r2', pts: mk(2.7, 190, 20, [[550, 80, 130], [1150, 70, 140]]), k: 0.22, mx: 32 },
-    { id: 'r1', pts: mk(4.1, 230, 14, [[1050, 150, 120], [420, 60, 140]]), k: 0.1, mx: 50 },
+    { id: 'r1', pts: mk(4.1, 244, 9, pkPeaks), k: 0.1, mx: 50 },
   ];
   layers.forEach((L, i) => {
     const svg = document.getElementById(L.id), paths = svg.querySelectorAll('path');
@@ -785,11 +789,17 @@ const ridgeEls = [];
     if (i === 2) {
       const line = svg.querySelector('.ridge-line'); line.setAttribute('d', toD(L.pts, false));
       const len = line.getTotalLength(); line.style.setProperty('--len', len);
-      const top = L.pts.reduce((a, b) => (b[1] < a[1] ? b : a));
-      const g = svg.querySelector('.peak-mark'), [x, y] = top;
-      const ln = g.querySelector('line'); ln.setAttribute('x1', x); ln.setAttribute('x2', x); ln.setAttribute('y1', y); ln.setAttribute('y2', y - 34);
-      g.querySelector('path').setAttribute('d', `M${x + 1} ${y - 34} h22 l-6 6 l6 6 h-22 z`);
-      const tx = g.querySelector('text'); tx.setAttribute('x', x + 30); tx.setAttribute('y', y - 22); tx.textContent = 'Puigmal · 2.910 m';
+      const wrap = document.getElementById('r1wrap');
+      mine.forEach(([name, alt, px, minor], k) => {
+        const near = L.pts.filter(p => Math.abs(p[0] - px) <= 30);
+        const [x, y] = near.reduce((a, b) => (b[1] < a[1] ? b : a));
+        const el = document.createElement('div'); el.className = 'pk' + (minor ? ' minor' : ''); el.style.setProperty('--i', k);
+        el.style.left = (-5 + x / W * 110) + '%'; el.style.top = (y / H * 100) + '%';
+        el.innerHTML = `<span>${name}<b>${alt.toLocaleString('es-ES')} m</b></span><i></i>`;
+        wrap.appendChild(el);
+      });
+      ridgeEls.push({ el: wrap, k: L.k, mx: L.mx });
+      return;
     }
     ridgeEls.push({ el: svg, k: L.k, mx: L.mx });
   });
@@ -1092,12 +1102,11 @@ function frame(t) {
 
   if (!reduce) {
     // marquesina: más rápida e inclinada según la velocidad del scroll
-    const skew = clamp(S.vel * 0.35, -10, 10);
     marq.forEach(m => {
-      m.x += (0.6 + Math.abs(S.vel) * 0.25) * m.dir;
+      m.x += (0.35 + Math.abs(S.vel) * 0.08) * m.dir;
       const half = m.row.scrollWidth / 2;
       if (m.x <= -half) m.x += half; if (m.x > 0) m.x -= half;
-      m.row.style.transform = `translateX(${m.x}px) skewX(${-skew}deg)`;
+      m.row.style.transform = `translateX(${m.x}px)`;
     });
     // números fantasma y móviles con parallax
     ghosts.forEach(g => { const r = g.parentNode.getBoundingClientRect(); g.style.transform = `translateY(${(r.top - innerHeight / 2) * -0.18}px)`; });
