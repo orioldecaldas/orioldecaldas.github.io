@@ -124,10 +124,8 @@ h1 .l2 .c.hot{-webkit-text-stroke-color:var(--acc)}
 @keyframes fadeUp{to{opacity:1;transform:none}}
 .portrait{position:relative;justify-self:end;width:min(380px,100%);perspective:900px}
 .tilt3d{transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out}
-.portrait .ring{position:relative;aspect-ratio:1;border-radius:50%;padding:10px;background:conic-gradient(from var(--ang,210deg),var(--acc),var(--acc2),var(--teal),var(--acc))}
-.portrait .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:6px solid var(--bg);transform:translateZ(30px)}
-.orbit{position:absolute;inset:-26px;border-radius:50%;border:1px dashed rgba(169,182,194,.25);animation:spin 40s linear infinite;pointer-events:none}
-.orbit::before{content:"";position:absolute;top:50%;left:-5px;width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal)}
+.portrait .ring{position:relative;aspect-ratio:1;border-radius:50%;padding:6px;background:rgba(238,242,245,.04);border:1px solid rgba(238,242,245,.14);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.portrait .ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;transform:translateZ(30px)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .badges{display:flex;justify-content:space-between;gap:12px;margin-top:30px;font-size:15px;color:var(--ink2)}
 .badges span{display:flex;align-items:center;gap:8px}
@@ -440,7 +438,6 @@ footer a:hover{color:var(--acc)}
     </div>
     <div class="portrait hero-in" style="animation-delay:.5s">
       <div class="tilt3d" id="tilt">
-        <div class="orbit" aria-hidden="true"></div>
         <div class="ring" id="pring"><img src="img/oriol.jpg" alt="Retrato de Oriol de Caldas" width="400" height="400"></div>
       </div>
       <div class="badges">
@@ -1093,7 +1090,6 @@ function frame(t) {
     }
   }
   // anillo del retrato gira con el scroll
-  if (!reduce) { ang += 0.25 + Math.abs(S.vel) * 0.4; pring.style.setProperty('--ang', ang + 'deg'); }
 
   // cordilleras: parallax con scroll y ratón
   if (S.y < innerHeight * 1.2 && !reduce) {
