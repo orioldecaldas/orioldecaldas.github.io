@@ -338,7 +338,7 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .ripple.r2{animation-delay:.08s;border-color:rgba(238,242,245,.35)}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
 /* aviso de altitud al pasar cada tramo */
-.wpt{position:fixed;right:70px;top:50%;z-index:16;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(21,30,39,.92);backdrop-filter:blur(8px);border:1px solid rgba(255,107,61,.35);font:500 13px var(--mono);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(14px,-50%) scale(.92);transition:opacity .2s var(--ease-in),transform .25s var(--ease-in)}
+.wpt{position:fixed;right:70px;top:50%;z-index:16;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#151e27;border:1px solid rgba(255,107,61,.35);font:500 13px var(--mono);color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(14px,-50%) scale(.92);transition:opacity .2s var(--ease-in),transform .25s var(--ease-in)}
 .wpt b{color:var(--acc);font-weight:600}
 .wpt span{color:var(--ink3)}
 .wpt.show{opacity:1;transform:translate(0,-50%) scale(1);transition:opacity .25s var(--ease-text),transform .5s var(--ease-back)}
@@ -360,6 +360,8 @@ h2{font:800 clamp(44px,6vw,80px)/.95 var(--disp);text-transform:uppercase}
 .puff{position:absolute;left:22px;top:60%;width:5px;height:5px;border-radius:50%;background:#eef2f5;pointer-events:none;opacity:0;animation:puff .6s var(--ease) forwards}
 @keyframes puff{0%{opacity:.95;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 .contact h2{font-size:clamp(60px,11vw,160px);line-height:.88;display:inline-block}
+.contact h2 .w{padding:0 .04em .2em;margin:0 -.04em -.2em}
+.contact h2 .wi{padding-bottom:.2em;margin-bottom:-.2em}
 .contact h2 .wi{background:radial-gradient(260px circle at var(--hx,-600px) var(--hy,-600px),var(--acc) 0%,var(--acc2) 30%,var(--ink) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .contact p{color:var(--ink2);max-width:560px;margin:24px auto 0;font-size:20px}
 .contact .ctas{justify-content:center}
@@ -551,8 +553,8 @@ footer a:hover{color:var(--acc)}
           <div class="vis-in">
             <div class="grid-bg"></div>
             <div class="phones depth">
-              <div class="phone" data-par="-0.06"><div><img src="img/cimas-mapa.jpg" alt="Mapa de Cimas con las montañas sobre imagen de satélite" loading="lazy"></div></div>
-              <div class="phone" data-par="0.08"><div><img src="img/cimas-3d.jpg" alt="Vista 3D del Puigmal en Cimas" loading="lazy"></div></div>
+              <div class="phone" data-par="-0.06"><div><img src="img/cimas-mapa.jpg" alt="Mapa de Cimas con las montañas sobre imagen de satélite" width="860" height="1800" loading="lazy" decoding="async"></div></div>
+              <div class="phone" data-par="0.08"><div><img src="img/cimas-3d.jpg" alt="Vista 3D del Puigmal en Cimas" width="430" height="900" loading="lazy" decoding="async"></div></div>
             </div>
             <span class="lbl">Capturas reales</span>
           </div>
