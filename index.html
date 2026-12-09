@@ -465,7 +465,7 @@ footer a:hover{color:var(--acc)}
         <div class="card stat rv" style="--d:.0s"><b>~<span data-count="2">0</span><small> años</small></b><span>de experiencia en soporte IT</span></div>
         <div class="card stat rv" style="--d:.1s"><b data-count="4">0</b><span>empresas, entre trabajo y prácticas</span></div>
         <div class="card stat rv" style="--d:.2s"><b data-count="4">0</b><span>proyectos propios que uso cada día</span></div>
-        <div class="card stat rv" style="--d:.3s"><b data-count="11">0</b><span>cimas hechas, registradas en Cimas</span></div>
+        <div class="card stat rv" style="--d:.3s"><b data-count="12">0</b><span>cimas hechas, registradas en Cimas</span></div>
       </div>
       <div class="traits">
         <div class="trait rv" style="--d:0s"><h3>Trato con usuarios</h3><p>Explico los problemas técnicos sin tecnicismos y con paciencia, por teléfono, correo o en remoto.</p></div>
@@ -779,8 +779,9 @@ const ridgeEls = [];
   const toD = (pts, close) => 'M' + pts.map(p => p[0] + ' ' + p[1].toFixed(1)).join(' L') + (close ? ` L${W} ${H} L0 ${H} Z` : '');
   // mis cimas hechas, de menos a más altas, como una subida de izquierda a derecha
   const mine = [
-    ['La Mola', 1104, 130, 1, 58], ["Turó de l'Home", 1706, 355, 0, 80], ['Taga', 2040, 585, 1, 66],
-    ['Pedraforca', 2506, 815, 0, 52], ['Bastiments', 2881, 1050, 1, 74], ['Puigmal', 2910, 1285, 0, 90],
+    ['La Mola', 1104, 120, 1, 50], ["Turó de l'Home", 1706, 315, 0, 66], ['Taga', 2040, 510, 1, 56],
+    ['Gallina Pelada', 2321, 705, 1, 52], ['Pedraforca', 2506, 900, 0, 46], ['Bastiments', 2881, 1095, 1, 62],
+    ['Puigmal', 2910, 1290, 0, 80],
   ];
   const pkPeaks = mine.map(([, alt, x, , w]) => [x, 30 + (alt - 1000) / 1910 * 105, w, true]);
   const layers = [
