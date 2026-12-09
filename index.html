@@ -128,11 +128,10 @@ h1 .l2 .c.hot{-webkit-text-stroke-color:var(--acc)}
 .topo-ring path{fill:none;stroke:rgba(169,182,194,.22);stroke-width:1;transform-origin:0 0;animation:drift var(--dur) ease-in-out infinite alternate}
 .topo-ring path.major{stroke:rgba(255,140,90,.45);stroke-width:1.3}
 @keyframes drift{to{transform:rotate(var(--rot)) scale(1.025)}}
-.photo{position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(238,242,245,.14),0 0 0 8px rgba(12,17,22,.9),0 0 0 9px rgba(255,140,90,.35),0 30px 70px rgba(0,0,0,.55);transform:translateZ(30px)}
-.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .7s ease,transform 1.2s var(--ease)}
-.photo .col{opacity:0}
-.portrait:hover .photo .col{opacity:1}
-.portrait:hover .photo img{transform:scale(1.04)}
+.photo{position:relative;aspect-ratio:1;transform:translateZ(30px)}
+.photo .bg{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(238,242,245,.14),0 0 0 8px rgba(12,17,22,.9),0 0 0 9px rgba(255,140,90,.35),0 30px 70px rgba(0,0,0,.55)}
+.photo .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.08) translate(var(--bx,0px),var(--by,0px));transition:transform .4s ease-out}
+.photo .cut{position:absolute;left:0;top:-7%;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35));-webkit-mask:linear-gradient(#000,#000) top/100% 50% no-repeat,radial-gradient(ellipse 50% 50% at 50% 57%,#000 99%,transparent 100%);mask:linear-gradient(#000,#000) top/100% 50% no-repeat,radial-gradient(ellipse 50% 50% at 50% 57%,#000 99%,transparent 100%)}
 .coord{position:absolute;left:50%;bottom:-6px;translate:-50% 100%;font:500 11px var(--mono);letter-spacing:.12em;color:var(--ink3);white-space:nowrap;transform:translateZ(40px)}
 .summit-tag{position:absolute;top:2%;right:4%;display:flex;align-items:center;gap:6px;font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc2);background:rgba(12,17,22,.85);border:1px solid rgba(255,184,107,.3);border-radius:999px;padding:5px 10px;transform:translateZ(60px)}
 .summit-tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc)}
@@ -449,7 +448,7 @@ footer a:hover{color:var(--acc)}
     <div class="portrait hero-in" style="animation-delay:.5s">
       <div class="tilt3d" id="tilt">
         <svg class="topo-ring" id="topoRing" viewBox="-200 -200 400 400" aria-hidden="true"></svg>
-        <div class="photo" id="pring"><img src="img/oriol-duo.jpg" alt="Retrato de Oriol de Caldas" width="400" height="400"><img class="col" src="img/oriol.jpg" alt="" width="400" height="400" aria-hidden="true"></div>
+        <div class="photo" id="pring"><div class="bg"><img src="img/oriol-bg.jpg" alt="" width="800" height="800"></div><img class="cut" src="img/oriol-cut.png" alt="Retrato de Oriol de Caldas" width="800" height="800"></div>
         <span class="summit-tag" aria-hidden="true">Cumbre</span>
         <span class="coord" aria-hidden="true">41.55° N · 2.11° E</span>
       </div>
@@ -1113,7 +1112,7 @@ function frame(t) {
     // retrato 3D
     if (S.y < innerHeight) {
       const nx = P.sx / innerWidth - .5, ny = P.sy / innerHeight - .5;
-      tilt.style.transform = `rotateY(${nx * 16}deg) rotateX(${-ny * 14}deg)`;
+      tilt.style.transform = `rotateY(${nx * 16}deg) rotateX(${-ny * 14}deg)`; pring.style.setProperty("--bx", (-nx * 10) + "px"); pring.style.setProperty("--by", (-ny * 8) + "px");
       // letras del nombre que se apartan del ratón
       for (const c of letters) {
         const r = c.parentNode.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
