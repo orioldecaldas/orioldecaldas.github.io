@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=5';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=6';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -344,7 +344,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const yo = new T.Group(), H2 = {}, ESC = .27, palos = [];
   {
     const n = new DataView(per).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(per, 4, n))); let o = 4 + n; const g = new T.BufferGeometry();
-    g.setIndex(new T.BufferAttribute(new Uint16Array(per, o, h.i), 1)); o = Math.ceil((o + h.i * 2) / 4) * 4;
+    g.setIndex(new T.BufferAttribute(new Uint32Array(per, o, h.i), 1)); o += h.i * 4;
     const q = new Uint16Array(per, o, h.v * 4), p = new Float32Array(h.v * 3); o += h.v * 8; for (let i = 0; i < h.v; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = h.mn[k] + q[i * 4 + k] / 65535 * (h.mx[k] - h.mn[k]);
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(per, o, h.v * 4), 4, true)); o += h.v * 4;
     const c = new Uint8Array(per, o, h.v * 4), cf = new Float32Array(h.v * 3); o += h.v * 4; for (let i = 0; i < h.v; i++) { const ao = .25 + .75 * c[i * 4 + 3] / 255; for (let k = 0; k < 3; k++) cf[i * 3 + k] = Math.pow(c[i * 4 + k] / 255, 2.2) * ao; }

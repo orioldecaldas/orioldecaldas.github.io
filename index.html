@@ -1088,7 +1088,7 @@ const alti = (() => {
   addEventListener('scroll', pinta, { passive: true }); addEventListener('resize', pinta); pinta();
   const plano = () => { raiz.classList.remove('m3d'); $('#mundo').style.display = 'none'; alti.layout(); };
   const js = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=5'))
+  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=6'))
     .then(() => iniciarMundo({ base: 'mundo/', escena: sec, cima: $('#contacto'), alFallar: plano })).catch(e => { console.error(e); plano(); });
   document.readyState === 'complete' ? carga() : addEventListener('load', carga);
 })();
