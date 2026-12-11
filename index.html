@@ -434,6 +434,22 @@ footer{border-top:1px solid var(--line);padding:28px 0;color:var(--ink3);font-si
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{text-decoration:none;transition:color .2s}
 footer a:hover{color:var(--acc)}
+.mailbox{position:fixed;inset:0;margin:auto;width:min(430px,calc(100vw - 32px));height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;padding:26px;border:1px solid var(--line);border-radius:22px;background:var(--bg2);color:var(--ink);box-shadow:0 40px 100px rgba(0,0,0,.6)}
+.mailbox,.mailbox *{cursor:auto!important}
+.mailbox a,.mailbox button,.mailbox a *{cursor:pointer!important}
+.mailbox[open]{animation:mailin .45s var(--ease)}
+.mailbox::backdrop{background:rgba(6,9,12,.74)}
+@keyframes mailin{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.mailbox h2{font:800 34px/1 var(--disp);text-transform:uppercase;margin:0 44px 8px 0}
+.mailbox p{margin:0 0 18px;color:var(--ink2);font-size:16px;line-height:1.45}
+.mailbox p b{color:var(--ink);user-select:all;overflow-wrap:anywhere}
+.mailbox .ops{display:flex;flex-direction:column;gap:9px}
+.mailbox .ops>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:15px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 17px/1.2 var(--body);text-align:left;text-decoration:none;transition:background .2s,border-color .2s,color .2s}
+.mailbox .ops>*:hover{border-color:var(--acc);color:var(--acc2)}
+.mailbox .x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font:400 22px/1 var(--body)}
+.mailbox :focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.mailbox[open]{animation:none}}
+@media (pointer:coarse){.mailbox .app{order:-1}}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,calc(100% + 60px));z-index:50;background:var(--ink);color:var(--bg);font-weight:600;padding:12px 20px;border-radius:999px;transition:transform .5s var(--ease);box-shadow:0 14px 40px rgba(0,0,0,.4)}
 .toast.show{transform:translate(-50%,0)}
 
@@ -537,7 +553,7 @@ try{var c=document.createElement('canvas');if(!matchMedia('(prefers-reduced-moti
       <p class="role hero-in" style="animation-delay:.75s">Técnico de soporte IT en Windows, Windows Server y Microsoft 365.</p>
       <p class="lead hero-in" style="animation-delay:.9s">Llevo unos dos años resolviendo incidencias de usuarios y tengo un máster en ciberseguridad. En mi tiempo libre construyo mis propias herramientas: un asistente de voz para el PC, una app de finanzas y un mapa 3D de las montañas que subo.</p>
       <div class="ctas hero-in" style="animation-delay:1.05s">
-        <a class="btn pri mag" href="mailto:orioldecaldas@gmail.com">Escríbeme <span class="bi">→</span></a>
+        <a class="btn pri mag" href="mailto:orioldecaldas@gmail.com" data-correo>Escríbeme <span class="bi">→</span></a>
         <a class="btn sec mag" href="#proyectos">Ver proyectos <span class="bi">↓</span></a>
       </div>
     </div>
@@ -801,7 +817,7 @@ try{var c=document.createElement('canvas');if(!matchMedia('(prefers-reduced-moti
     <h2 class="split" id="hablamos">¿Hablamos?</h2>
     <p class="rv">Si buscas a alguien para soporte IT o sistemas, en remoto, o quieres saber más de algún proyecto, escríbeme.</p>
     <div class="ctas rv">
-      <a class="btn pri mag" href="mailto:orioldecaldas@gmail.com">orioldecaldas@gmail.com</a>
+      <a class="btn pri mag" href="mailto:orioldecaldas@gmail.com" data-correo>orioldecaldas@gmail.com</a>
       <button class="btn copy sec mag" id="copyMail" type="button">Copiar correo</button>
       <a class="btn sec mag" href="https://www.linkedin.com/in/oriol-de-caldas-hidalgo" target="_blank" rel="noopener">LinkedIn ↗</a>
       <a class="btn sec mag" href="https://github.com/orioldecaldas" target="_blank" rel="noopener">GitHub ↗</a>
@@ -812,6 +828,18 @@ try{var c=document.createElement('canvas');if(!matchMedia('(prefers-reduced-moti
 <footer>
   <div class="wrap"><span>© 2026 Oriol de Caldas · Ripollet (Barcelona)</span><span class="cred">Relieve: AWS Terrain Tiles · Imagen: Esri, Maxar, Earthstar Geographics</span><a href="#top">Volver al valle ↑</a></div>
 </footer>
+<dialog class="mailbox" id="escribeme" aria-labelledby="mbt">
+  <h2 id="mbt">Escríbeme</h2>
+  <p>Elige desde dónde quieres escribir a <b>orioldecaldas@gmail.com</b></p>
+  <div class="ops">
+    <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=orioldecaldas@gmail.com" target="_blank" rel="noopener">Gmail <span aria-hidden="true">↗</span></a>
+    <a href="https://outlook.live.com/mail/0/deeplink/compose?to=orioldecaldas@gmail.com" target="_blank" rel="noopener">Outlook o Hotmail <span aria-hidden="true">↗</span></a>
+    <a href="https://outlook.office.com/mail/deeplink/compose?to=orioldecaldas@gmail.com" target="_blank" rel="noopener">Outlook de empresa <span aria-hidden="true">↗</span></a>
+    <a class="app" href="mailto:orioldecaldas@gmail.com">Mi programa de correo <span aria-hidden="true">→</span></a>
+    <button type="button" id="mbCopy" aria-live="polite">Copiar la dirección</button>
+  </div>
+  <button class="x" type="button" aria-label="Cerrar">×</button>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1242,6 +1270,29 @@ const say = t => { toast.textContent = t; toast.classList.add('show'); clearTime
 $('#copyMail').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText('orioldecaldas@gmail.com'); say('Correo copiado ✓'); } catch { say('orioldecaldas@gmail.com'); }
 });
+
+/* ---------- elegir con qué correo escribir ---------- */
+const buzon = $('#escribeme');
+if (buzon.showModal) {
+  const abre = () => { if (!buzon.open) buzon.showModal(); };
+  const enlace = () => { if (location.hash === '#escribeme') abre(); };
+  $$('[data-correo]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); abre(); }));
+  buzon.addEventListener('click', e => {
+    if (e.target !== buzon) return;
+    const r = buzon.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) buzon.close();
+  });
+  $('.x', buzon).addEventListener('click', () => buzon.close());
+  buzon.addEventListener('close', () => { if (location.hash === '#escribeme') history.replaceState(null, '', location.pathname + location.search); });
+  const cp = $('#mbCopy');
+  cp.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('orioldecaldas@gmail.com'); cp.textContent = 'Dirección copiada ✓'; }
+    catch { getSelection().selectAllChildren($('p b', buzon)); cp.textContent = 'Cópiala de aquí arriba'; }
+    clearTimeout(cp.t); cp.t = setTimeout(() => cp.textContent = 'Copiar la dirección', 2500);
+  });
+  addEventListener('hashchange', enlace);
+  enlace();   // el CV enlaza a /#escribeme
+}
 
 /* ---------- bucle principal ---------- */
 const tilt = $('#tilt'), pring = $('#pring'), ghosts = $$('.proj .ghost'), parPhones = $$('[data-par]'), tls = $$('.tl');
