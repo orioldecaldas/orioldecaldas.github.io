@@ -37,7 +37,7 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 a{color:inherit}
 img{max-width:100%;display:block}
 button{font:inherit}
@@ -50,6 +50,61 @@ button{font:inherit}
 .glow{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(1200px 700px at 75% 10%,rgba(255,107,61,.10),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(94,196,182,.07),transparent 60%)}
 .mouse-glow{position:fixed;left:0;top:0;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;z-index:1;pointer-events:none;background:radial-gradient(circle,rgba(255,140,90,.08),transparent 65%);will-change:transform}
 main,header,footer{position:relative;z-index:2}
+
+#mundo{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:1;pointer-events:none;opacity:0;visibility:hidden}
+
+/* ---------- la subida ---------- */
+.subida{width:min(1180px,100% - 48px);margin-inline:auto}
+html:not(.m3d) .intro p{display:none}
+.hitos,.hito ul{list-style:none}
+.hito{position:relative;padding:0 0 30px 22px;border-left:2px solid var(--line)}
+.hito .num{display:none}
+.hito .when{font:500 13px var(--mono);color:var(--acc2)}
+.hito h3{font:700 28px/1.1 var(--disp);text-transform:uppercase;margin:4px 0 2px}
+.hito .org{font-weight:600}
+.hito p,.hito ul li{color:var(--ink2);font-size:16px;line-height:1.5;margin-top:6px}
+.hito ul b{color:var(--ink);font-weight:600}
+.noche,.salta{display:none}
+.m3d .subida{width:100%;height:820vh;padding:0}
+.m3d .escena{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.m3d .intro{position:absolute;left:max(24px,50% - 590px);bottom:12vh;text-shadow:0 2px 30px rgba(6,10,14,.7);will-change:transform,opacity}
+.m3d .intro .sec-head{margin-bottom:14px}
+.m3d .intro h2{font-size:clamp(58px,10vw,150px);line-height:.86}
+.m3d .intro p{margin:0;color:var(--ink);font-size:19px;max-width:470px}
+.m3d .hito{position:absolute;left:max(24px,50% - 590px);top:50%;width:min(400px,100% - 48px);padding:24px 26px 26px;border:0;border-radius:18px;background:rgba(12,17,22,.86);box-shadow:0 24px 60px rgba(4,8,12,.35);opacity:0;visibility:hidden;transform:translateY(calc(-50% + 46px));transition:opacity .22s var(--ease-in),transform .3s var(--ease-in),visibility 0s .3s}
+.m3d .hito.der{left:auto;right:max(24px,50% - 590px)}
+.m3d .hito.ve{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .35s var(--ease-text),transform .75s var(--ease)}
+.m3d .hito.ido{transform:translateY(calc(-50% - 46px))}
+.m3d .hito .num{display:block;position:absolute;right:20px;top:8px;font:800 92px/1 var(--disp);color:rgba(255,107,61,.2)}
+.m3d .hito h3{font-size:34px;line-height:1;margin:8px 0 6px;padding-right:46px}
+.m3d .hito>*:not(.num){opacity:0;transform:translateY(16px);transition:opacity .3s var(--ease-text),transform .6s var(--ease)}
+.m3d .hito.ve>*:not(.num){opacity:1;transform:none}
+.m3d .hito.ve>*:nth-child(3){transition-delay:60ms}.m3d .hito.ve>*:nth-child(4){transition-delay:120ms}.m3d .hito.ve>*:nth-child(5){transition-delay:180ms}
+.m3d .noche{display:block;position:absolute;left:0;right:0;top:15vh;text-align:center;font:700 clamp(30px,4.4vw,60px)/1.02 var(--disp);text-transform:uppercase;color:var(--ink2);opacity:0}
+.m3d #proyectos{margin-top:-24vh}
+.cred{display:none}.m3d .cred{display:inline}
+.noche b{color:var(--ink);font-weight:800}
+.m3d .salta{display:block;position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font:500 13px var(--mono);color:var(--ink);text-decoration:none;padding:10px 16px;border-radius:999px;background:rgba(12,17,22,.72);transition:opacity .3s,background .2s}
+.salta:hover{background:var(--acc);color:#1a0d07}
+.idiomas{grid-column:1/-1;margin-top:26px}
+.idiomas h3{font:700 22px/1.2 var(--disp);text-transform:uppercase;margin-bottom:14px}
+.idiomas .langs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 34px}
+@media (max-width:860px){.idiomas .langs{grid-template-columns:1fr}
+  .m3d .subida{height:640vh}
+  .m3d .hito,.m3d .hito.der{left:16px;right:16px;width:auto;top:auto;bottom:76px;padding:18px 20px 20px;transform:translateY(40px)}
+  .m3d .hito.ve{transform:none}.m3d .hito.ido{transform:translateY(-30px)}
+  .m3d .hito h3{font-size:28px}.m3d .hito .num{font-size:68px}.m3d .hito p,.m3d .hito ul li{font-size:15px;line-height:1.42}
+  .m3d .salta{left:16px;transform:none;bottom:18px}}
+/* cima: el texto arriba y la montaña debajo */
+.m3d #herramientas{padding-bottom:58vh}
+.m3d .contact{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);padding:max(84px,11vh) 0 0}
+.m3d .contact h2{font-size:clamp(58px,min(10vw,17vh),150px)}
+.m3d .contact>p{color:var(--ink);text-shadow:0 1px 18px rgba(8,12,18,.8)}
+.m3d .contact .btn.sec{background:rgba(12,17,22,.72)}
+.m3d .contact .summit{background:rgba(12,17,22,.72)}
+.m3d footer{background:rgba(12,17,22,.8);border-color:transparent;color:var(--ink2)}
+.m3d .alti .read{text-shadow:0 0 4px #0c1116,0 1px 10px #0c1116,0 0 18px #0c1116}
+.m3d .alti .read small{color:var(--ink2)}
 
 /* ---------- cursor ---------- */
 .cur,.cur-ring{position:fixed;left:0;top:0;z-index:100;pointer-events:none;border-radius:50%;will-change:transform}
@@ -433,6 +488,8 @@ footer a:hover{color:var(--acc)}
   .tl li{opacity:1}
 }
 </style>
+<script>/* con WebGL y sin "reducir movimiento", la trayectoria es una subida en 3D; si no, una lista */
+try{var c=document.createElement('canvas');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&(c.getContext('webgl2')||c.getContext('webgl')))document.documentElement.classList.add('m3d')}catch(e){}</script>
 </head>
 <body>
 <canvas id="topo" aria-hidden="true"></canvas>
@@ -449,6 +506,7 @@ footer a:hover{color:var(--acc)}
   <svg class="flag" viewBox="0 0 26 30" aria-hidden="true"><path d="M2 30V1" stroke="#eef2f5" stroke-width="2"/><path class="flag-cloth" d="M3 2h20l-5 6 5 6H3z" fill="#ff6b3d"/></svg>
   <div class="me" id="altiMe"><b></b><div class="read"><span id="altiNum">0 m</span><small id="altiName">Ripollet</small></div></div>
 </nav>
+<canvas id="mundo" aria-hidden="true"></canvas>
 <div id="snow" aria-hidden="true"><div class="sw" id="snowWind"><div class="sway"><i></i><i></i><i></i></div></div></div>
 <div class="wpt" id="wpt" aria-hidden="true"></div>
 <div class="alti-pill" id="altiPill" aria-hidden="true"><i></i><span id="pillNum">0 m</span></div>
@@ -461,9 +519,9 @@ footer a:hover{color:var(--acc)}
     </a>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu">Menú</button>
     <ul id="menu">
-      <li><a href="#sobre-mi">Sobre mí</a></li>
-      <li><a href="#proyectos">Proyectos</a></li>
       <li><a href="#trayectoria">Trayectoria</a></li>
+      <li><a href="#proyectos">Proyectos</a></li>
+      <li><a href="#sobre-mi">Sobre mí</a></li>
       <li><a href="#herramientas">Herramientas</a></li>
       <li><a href="#contacto">Contacto</a></li>
     </ul>
@@ -500,33 +558,29 @@ footer a:hover{color:var(--acc)}
     <div class="scroll-hint" aria-hidden="true"><div class="mouse"></div>Empieza la subida</div>
   </section>
 
-  <!-- ============ SOBRE MÍ ============ -->
-  <section id="sobre-mi" class="wrap" data-alt-name="Sobre mí">
-    <div class="sec-head"><span class="n">01</span><h2 class="split">Sobre mí</h2><span class="alt" data-alt></span></div>
-    <div class="about">
-      <div class="rv">
-        <p>Me gusta que las cosas funcionen, y si no funcionan, <span class="hl">entender por qué</span>. Es lo que hago cada día en soporte: atender por teléfono, correo o en remoto, gestionar tickets y dejar documentada la solución para que la próxima vez sea más rápida.</p>
-        <p>Me formé con un CFGM en SMR, un CFGS en ASIR y un máster en ciberseguridad. He pasado por migraciones a Microsoft Entra ID, administración de usuarios y licencias en Microsoft 365, MFA y soporte de software de gestión para clientes externos. Fuera del trabajo, programo herramientas que uso a diario y salgo a la montaña.</p>
+  <!-- ============ TRAYECTORIA: LA SUBIDA ============ -->
+  <section id="trayectoria" class="subida" data-alt-name="Trayectoria">
+    <div class="escena">
+      <div class="intro" id="intro">
+        <div class="sec-head"><span class="n">01</span><h2 class="split">Trayectoria</h2></div>
+        <p>Del valle de Núria hacia la cima del Puigmal, sobre su relieve real. Cada bandera es una etapa.</p>
       </div>
-      <div class="stats">
-        <div class="card stat rv" style="--d:.0s"><b>~<span data-count="2">0</span><small> años</small></b><span>de experiencia en soporte IT</span></div>
-        <div class="card stat rv" style="--d:.1s"><b data-count="4">0</b><span>empresas, entre trabajo y prácticas</span></div>
-        <div class="card stat rv" style="--d:.2s"><b data-count="4">0</b><span>proyectos propios que uso cada día</span></div>
-        <div class="card stat rv" style="--d:.3s"><b data-count="12">0</b><span>cimas hechas, registradas en Cimas</span></div>
-      </div>
-      <div class="traits">
-        <div class="trait rv" style="--d:0s"><h3>Trato con usuarios</h3><p>Explico los problemas técnicos sin tecnicismos y con paciencia, por teléfono, correo o en remoto.</p></div>
-        <div class="trait rv" style="--d:.15s"><h3>Documentación</h3><p>Cada incidencia resuelta queda escrita: procedimientos claros que sirven al equipo.</p></div>
-        <div class="trait rv" style="--d:.3s"><h3>Autonomía</h3><p>Acostumbrado a trabajar en remoto, organizarme solo y sacar las cosas adelante.</p></div>
-      </div>
+      <ol class="hitos">
+        <li class="hito" data-p=".15"><span class="num" aria-hidden="true">1</span><span class="when">Formación</span><h3>De SMR a ciberseguridad</h3>
+          <ul><li><b>CFGM SMR</b> Sistemas Microinformáticos y Redes</li><li><b>CFGS ASIR</b> Administración de Sistemas Informáticos en Red · Monlau</li><li><b>Máster</b> Ciberseguridad · CETI, Monlau</li></ul></li>
+        <li class="hito der" data-p=".274"><span class="num" aria-hidden="true">2</span><span class="when">Prácticas · 6 meses</span><h3>Soporte técnico</h3><span class="org">Merchanservis</span>
+          <p>Incidencias de hardware y software, mantenimiento de equipos y apoyo en sistemas y redes.</p></li>
+        <li class="hito" data-p=".386"><span class="num" aria-hidden="true">3</span><span class="when">Prácticas · 6 meses</span><h3>Migración a Entra ID</h3><span class="org">Seidor</span>
+          <p>Migración de usuarios y equipos a Azure AD (Microsoft Entra ID), con soporte a los usuarios durante el cambio y documentación del proceso.</p></li>
+        <li class="hito der" data-p=".498"><span class="num" aria-hidden="true">4</span><span class="when">Oct 2025 – Jul 2026</span><h3>Técnico de TI</h3><span class="org">Infomed</span>
+          <p>Soporte técnico a usuarios y clientes, mantenimiento de equipos y software, incluido el programa de gestión Gesden.</p></li>
+        <li class="hito" data-p=".61"><span class="num" aria-hidden="true">5</span><span class="when">Jul 2026 – actualidad</span><h3>Helpdesk IT</h3><span class="org">Timestamp España</span>
+          <p>Soporte a usuarios de las oficinas de Barcelona: hardware, software y red. Gestión de tickets, puesta en marcha de equipos y administración de Microsoft 365 (altas, bajas, licencias, Teams y MFA).</p></li>
+      </ol>
+      <p class="noche" id="noche">De día, soporte.<br><b>De noche, mis proyectos.</b></p>
+      <a class="salta" href="#proyectos">Saltar la subida ↓</a>
     </div>
   </section>
-
-  <!-- marquesina -->
-  <div class="marq" aria-hidden="true">
-    <div class="row" data-dir="-1"><span>Windows Server</span><span>Microsoft 365</span><span>Active Directory</span><span>Entra ID</span><span>Redes</span><span>Ciberseguridad</span><span>Soporte remoto</span><span>Exchange Online</span></div>
-    <div class="row" data-dir="1"><span>Python</span><span>PowerShell</span><span>JavaScript</span><span>Three.js</span><span>Supabase</span><span>PostgreSQL</span><span>Git</span><span>HTML / CSS</span></div>
-  </div>
 
   <!-- ============ PROYECTOS ============ -->
   <section id="proyectos" class="wrap" data-alt-name="Proyectos">
@@ -693,31 +747,26 @@ footer a:hover{color:var(--acc)}
     </div>
   </section>
 
-  <!-- ============ TRAYECTORIA ============ -->
-  <section id="trayectoria" class="wrap" data-alt-name="Trayectoria">
-    <div class="sec-head"><span class="n">03</span><h2 class="split">Trayectoria</h2><span class="alt" data-alt></span></div>
-    <div class="path">
+  <!-- ============ SOBRE MÍ ============ -->
+  <section id="sobre-mi" class="wrap" data-alt-name="Sobre mí">
+    <div class="sec-head"><span class="n">03</span><h2 class="split">Sobre mí</h2><span class="alt" data-alt></span></div>
+    <div class="about">
       <div class="rv">
-        <h3>Experiencia</h3>
-        <ol class="tl">
-          <li class="now"><span class="when">Jul 2026 – actualidad</span><h4>Helpdesk IT</h4><span class="org">Timestamp España</span>
-            <p>Soporte a usuarios de las oficinas de Barcelona: hardware, software y red. Gestión de tickets, puesta en marcha de equipos y administración de Microsoft 365 (altas, bajas, licencias, Teams y MFA).</p></li>
-          <li><span class="when">Oct 2025 – Jul 2026</span><h4>Técnico de TI</h4><span class="org">Infomed</span>
-            <p>Soporte técnico a usuarios y clientes, mantenimiento de equipos y software, incluido el programa de gestión Gesden.</p></li>
-          <li><span class="when">Prácticas · 6 meses</span><h4>Migración a Entra ID</h4><span class="org">Seidor</span>
-            <p>Migración de usuarios y equipos a Azure AD (Microsoft Entra ID), con soporte a los usuarios durante el cambio y documentación del proceso.</p></li>
-          <li><span class="when">Prácticas · 6 meses</span><h4>Soporte técnico</h4><span class="org">Merchanservis</span>
-            <p>Incidencias de hardware y software, mantenimiento de equipos y apoyo en sistemas y redes.</p></li>
-        </ol>
+        <p>Me gusta que las cosas funcionen, y si no funcionan, <span class="hl">entender por qué</span>. Es lo que hago cada día en soporte: atender por teléfono, correo o en remoto, gestionar tickets y dejar documentada la solución para que la próxima vez sea más rápida.</p>
+        <p>Me formé con un CFGM en SMR, un CFGS en ASIR y un máster en ciberseguridad. He pasado por migraciones a Microsoft Entra ID, administración de usuarios y licencias en Microsoft 365, MFA y soporte de software de gestión para clientes externos. Fuera del trabajo, programo herramientas que uso a diario y salgo a la montaña.</p>
       </div>
-      <div class="rv" style="--d:.15s">
-        <h3>Formación</h3>
-        <ol class="tl">
-          <li><span class="when">Máster</span><h4>Ciberseguridad</h4><span class="org">CETI, Monlau</span></li>
-          <li><span class="when">CFGS</span><h4>ASIR</h4><span class="org">Administración de Sistemas Informáticos en Red · Monlau</span></li>
-          <li><span class="when">CFGM</span><h4>SMR</h4><span class="org">Sistemas Microinformáticos y Redes</span></li>
-        </ol>
-        <h3 style="margin-top:20px">Idiomas</h3>
+      <div class="stats">
+        <div class="card stat rv" style="--d:.0s"><b>~<span data-count="2">0</span><small> años</small></b><span>de experiencia en soporte IT</span></div>
+        <div class="card stat rv" style="--d:.1s"><b data-count="4">0</b><span>empresas, entre trabajo y prácticas</span></div>
+        <div class="card stat rv" style="--d:.2s"><b data-count="4">0</b><span>proyectos propios que uso cada día</span></div>
+        <div class="card stat rv" style="--d:.3s"><b data-count="12">0</b><span>cimas hechas, registradas en Cimas</span></div>
+      </div>
+      <div class="traits">
+        <div class="trait rv" style="--d:0s"><h3>Trato con usuarios</h3><p>Explico los problemas técnicos sin tecnicismos y con paciencia, por teléfono, correo o en remoto.</p></div>
+        <div class="trait rv" style="--d:.15s"><h3>Documentación</h3><p>Cada incidencia resuelta queda escrita: procedimientos claros que sirven al equipo.</p></div>
+        <div class="trait rv" style="--d:.3s"><h3>Autonomía</h3><p>Acostumbrado a trabajar en remoto, organizarme solo y sacar las cosas adelante.</p></div>
+      </div>
+      <div class="idiomas rv"><h3>Idiomas</h3>
         <div class="langs">
           <div class="lg"><div><b>Español</b><span>Nativo</span></div><div class="lb"><i style="--v:1"></i></div></div>
           <div class="lg"><div><b>Catalán</b><span>Nativo</span></div><div class="lb"><i style="--v:1;--d:.15s"></i></div></div>
@@ -726,6 +775,12 @@ footer a:hover{color:var(--acc)}
       </div>
     </div>
   </section>
+
+  <!-- marquesina -->
+  <div class="marq" aria-hidden="true">
+    <div class="row" data-dir="-1"><span>Windows Server</span><span>Microsoft 365</span><span>Active Directory</span><span>Entra ID</span><span>Redes</span><span>Ciberseguridad</span><span>Soporte remoto</span><span>Exchange Online</span></div>
+    <div class="row" data-dir="1"><span>Python</span><span>PowerShell</span><span>JavaScript</span><span>Three.js</span><span>Supabase</span><span>PostgreSQL</span><span>Git</span><span>HTML / CSS</span></div>
+  </div>
 
   <!-- ============ HERRAMIENTAS ============ -->
   <section id="herramientas" class="wrap" data-alt-name="Herramientas">
@@ -755,7 +810,7 @@ footer a:hover{color:var(--acc)}
 </main>
 
 <footer>
-  <div class="wrap"><span>© 2026 Oriol de Caldas · Ripollet (Barcelona)</span><a href="#top">Volver al valle ↑</a></div>
+  <div class="wrap"><span>© 2026 Oriol de Caldas · Ripollet (Barcelona)</span><span class="cred">Relieve: AWS Terrain Tiles · Imagen: Esri, Maxar, Earthstar Geographics</span><a href="#top">Volver al valle ↑</a></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -938,29 +993,39 @@ const alti = (() => {
   let wps = [], max = 1, lastWp = null, wtT = 0;
   const wpt = $('#wpt');
   function toastWp(w) {
-    const alt = Math.round(w.at * SUMMIT / 10) * 10;
+    const alt = w.alt;
     wpt.innerHTML = `<b>▲ ${alt.toLocaleString('es-ES')} m</b><span>·</span>${w.at >= 1 ? '¡Cima alcanzada!' : w.name}`;
     wpt.classList.add('show'); clearTimeout(wtT); wtT = setTimeout(() => wpt.classList.remove('show'), 1700);
   }
+  const sub = $('#trayectoria'), d3 = () => document.documentElement.classList.contains('m3d');
+  // en la subida, la altitud es la del excursionista; antes y después, se reparte
+  let y0 = 0, y1 = 1;
+  function altAt(y) {
+    if (!d3()) return clamp(y / max, 0, 1) * SUMMIT;
+    if (y <= y0) return 1964 * clamp(y / Math.max(1, y0), 0, 1);
+    if (y <= y1) return lerp(1964, 2615, clamp(((y - y0) / (y1 - y0) - .085) / .59, 0, 1));
+    return lerp(2615, SUMMIT, clamp((y - y1) / Math.max(1, max - y1), 0, 1));
+  }
   function layout() {
     max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    y0 = sub.offsetTop; y1 = y0 + sub.offsetHeight - innerHeight;
     wps.forEach(w => w.btn.remove()); wps = [];
     secs.forEach((s, i) => {
       const at = i === 0 ? 0 : (i === secs.length - 1 ? 1 : clamp((s.offsetTop - innerHeight * .35) / max, 0, 1));
-      const alt = Math.round(at * SUMMIT / 10) * 10;
+      const alt = s === sub && d3() ? 1964 : Math.round(altAt(at * max) / 10) * 10;
       const b = document.createElement('button'); b.className = 'wp'; b.type = 'button';
       b.style.top = (100 - at * 100) + '%';
       b.innerHTML = `<i>${s.dataset.altName} · ${alt.toLocaleString('es-ES')} m</i>`;
       b.setAttribute('aria-label', `Ir a ${s.dataset.altName}`);
       b.addEventListener('click', () => s.id === 'inicio' ? scrollTo({ top: 0, behavior: 'smooth' }) : s.scrollIntoView({ behavior: 'smooth' }));
-      box.appendChild(b); wps.push({ btn: b, at, name: s.dataset.altName });
+      box.appendChild(b); wps.push({ btn: b, at, alt, name: s.dataset.altName });
       const tag = s.querySelector('[data-alt]'); if (tag) tag.textContent = `▲ ${alt.toLocaleString('es-ES')} m`;
     });
   }
   layout(); addEventListener('resize', layout); addEventListener('load', layout);
   function update() {
     const p = clamp(S.y / max, 0, 1); S.prog = p;
-    const alt = Math.round(p * SUMMIT);
+    const alt = Math.round(altAt(S.y));
     me.style.bottom = (p * 100) + '%';
     fill.style.transform = `scaleY(${p})`;
     prog.style.transform = `scaleX(${p})`;
@@ -979,6 +1044,27 @@ const alti = (() => {
 })();
 
 /* ---------- cabecera ---------- */
+/* ---------- la subida: textos y carga del mundo 3D ---------- */
+(() => {
+  const raiz = document.documentElement, sec = $('#trayectoria'); if (!raiz.classList.contains('m3d')) return;
+  const hitos = $$('.hito', sec).map(el => ({ el, p: +el.dataset.p })), intro = $('#intro'), noche = $('#noche'), salta = $('.salta', sec);
+  const pinta = () => {
+    const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const p = clamp(-r.top / (r.height - innerHeight), 0, 1), k = clamp((p - .035) / .05, 0, 1);
+    intro.style.opacity = 1 - k; intro.style.transform = `translateY(${-k * 90}px)`; intro.style.visibility = k < 1 ? 'visible' : 'hidden';
+    hitos.forEach(h => { h.el.classList.toggle('ve', p > h.p - .034 && p < h.p + .05); h.el.classList.toggle('ido', p >= h.p + .05); });
+    const n = clamp((p - .675) / .03, 0, 1) * (1 - clamp((p - .755) / .03, 0, 1));
+    noche.style.opacity = n; noche.style.transform = `translateY(${(1 - clamp((p - .675) / .03, 0, 1)) * 24}px)`;
+    salta.style.opacity = p > .02 && p < .8 ? 1 : 0; salta.style.pointerEvents = p > .02 && p < .8 ? 'auto' : 'none';
+  };
+  addEventListener('scroll', pinta, { passive: true }); addEventListener('resize', pinta); pinta();
+  const plano = () => { raiz.classList.remove('m3d'); $('#mundo').style.display = 'none'; alti.layout(); };
+  const js = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=1'))
+    .then(() => iniciarMundo({ base: 'mundo/', escena: sec, cima: $('#contacto'), alFallar: plano })).catch(e => { console.error(e); plano(); });
+  document.readyState === 'complete' ? carga() : addEventListener('load', carga);
+})();
+
 const hdr = $('#hdr');
 const menu = $('#menu'), mb = $('#menuBtn');
 mb.addEventListener('click', () => { const o = menu.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
@@ -1017,7 +1103,7 @@ $$('.stats, .kit').forEach(g => {
   const box = $('#snow'), wind = $('#snowWind'); if (!box || reduce) return;
   let op = -1, wx = 0, lastPx = P.sx;
   (function loop() {
-    const amt = clamp((S.prog - .62) / .33, 0, 1), o = Math.round(amt * 20) / 20;
+    const amt = clamp((S.prog - (document.documentElement.classList.contains('m3d') ? .84 : .62)) / .16, 0, 1), o = Math.round(amt * 20) / 20;
     if (o !== op) { op = o; box.style.opacity = o; box.style.visibility = o > 0 ? 'visible' : 'hidden'; }
     if (o > 0) {
       const target = clamp((P.sx - lastPx) * 2.5, -40, 40); lastPx = P.sx;
@@ -1222,7 +1308,7 @@ function frame(t) {
   });
 
   lester.update(t);
-  if (t - lastTopo > 33 || reduce) { topo.draw(reduce ? 0 : t); lastTopo = t; }
+  if ((t - lastTopo > 33 || reduce) && !(window.mundo && window.mundo.tapa)) { topo.draw(reduce ? 0 : t); lastTopo = t; }
   if (!reduce) requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
