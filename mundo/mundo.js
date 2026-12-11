@@ -5,15 +5,15 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=3';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=4';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
   const cargaImg = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + n + V; });
   const cargaGz = n => fetch(base + n + V).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); });
-  const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, obras] = await Promise.all([
+  const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, iYo, iYoN, obras] = await Promise.all([
     fetch(base + 'datos.json' + V).then(r => { if (!r.ok) throw 0; return r.json(); }), cargaGz('relieve.bin'), cargaGz('persona.bin'),
-    ...['foto.jpg', 'hierba.jpg', 'roca.jpg', 'grava.jpg', 'alturas.jpg', 'pinos.webp', 'nuria.webp', 'lona.webp'].map(cargaImg), cargaGz('obras.bin')]);
+    ...['foto.jpg', 'hierba.jpg', 'roca.jpg', 'grava.jpg', 'alturas.jpg', 'pinos.webp', 'nuria.webp', 'lona.webp', 'persona.webp', 'persona_n.webp'].map(cargaImg), cargaGz('obras.bin')]);
   const M = datos.m, U = 120 / (M - 1), alt = new Float32Array(M * M), b8 = new Uint8Array(buf), luzV = b8.subarray(M * M * 2);
   for (let j = 0; j < M; j++) { let a = 0; for (let i = 0; i < M; i++) { const k = j * M + i; a += ((b8[k] | b8[M * M + k] << 8) << 16) >> 16; alt[k] = a / 10; } }
 
@@ -222,7 +222,8 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     [0.19, 1.15, 2.0, .42, .30, .2],
     [0.28, .15, 2.8, .85, .62, 1.6],
     [0.37, -1.05, 2.1, .50, .32, .2],
-    [0.46, -2.55, 2.4, .62, .28, -.4],
+    [0.45, -2.70, 1.05, .50, .36, 0],                   // de frente y cerca: se le ve la cara
+    [0.50, -2.95, 1.15, .50, .35, 0],
     [0.55, -3.9, 4.4, 1.6, .35, .5],
     [0.625, -5.35, 2.7, .75, .38, .6],
     [0.69, -6.1, 3.2, .9, .45, 1.2]];
@@ -346,10 +347,11 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const q = new Uint16Array(per, o, h.v * 4), p = new Float32Array(h.v * 3); o += h.v * 8; for (let i = 0; i < h.v; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = h.mn[k] + q[i * 4 + k] / 65535 * (h.mx[k] - h.mn[k]);
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(per, o, h.v * 4), 4, true)); o += h.v * 4;
     const c = new Uint8Array(per, o, h.v * 4), cf = new Float32Array(h.v * 3); o += h.v * 4; for (let i = 0; i < h.v; i++) { const ao = .25 + .75 * c[i * 4 + 3] / 255; for (let k = 0; k < 3; k++) cf[i * 3 + k] = Math.pow(c[i * 4 + k] / 255, 2.2) * ao; }
-    g.setAttribute('color', new T.BufferAttribute(cf, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(per, o, h.v * 4), 4)); o += h.v * 4; g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(per, o, h.v * 4), 4, true));
-    OBRA.persona = g; const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .78 });
+    g.setAttribute('color', new T.BufferAttribute(cf, 3)); g.setAttribute('skinIndex', new T.BufferAttribute(new Uint8Array(per, o, h.v * 4), 4)); o += h.v * 4; g.setAttribute('skinWeight', new T.BufferAttribute(new Uint8Array(per, o, h.v * 4), 4, true)); o += h.v * 4; g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(per, o, h.v * 2), 2, true));
+    const tY = texI(iYo), tN = new T.Texture(iYoN); tY.flipY = tN.flipY = false; tN.anisotropy = 8; tN.needsUpdate = true;
+    OBRA.persona = g; OBRA.moc = h.moc; const m = OBRA.personaM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, map: tY, normalMap: tN, normalScale: new T.Vector2(1, -1) });
     // un filo de luz en el contorno, como a contraluz
-    m.onBeforeCompile = s => { s.uniforms.uFilo = { value: u.uSolCol.value }; s.fragmentShader = 'uniform vec3 uFilo;\n' + s.fragmentShader.replace('#include <output_fragment>', 'outgoingLight += diffuseColor.rgb * uFilo * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.) * .9;\n#include <output_fragment>'); };
+    m.onBeforeCompile = s => { s.uniforms.uFilo = { value: u.uSolCol.value }; s.fragmentShader = 'uniform vec3 uFilo;\n' + s.fragmentShader.replace('#include <output_fragment>', 'outgoingLight += diffuseColor.rgb * uFilo * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.) * .45;\n#include <output_fragment>'); };
     const sk = new T.SkinnedMesh(g, m), hs = []; h.h.forEach(([nom, pa, ps]) => { const b = new T.Bone(); b.userData.p = new T.Vector3(...ps); b.name = nom; H2[nom] = b; hs.push(b); if (pa) { b.position.copy(b.userData.p).sub(H2[pa].userData.p); H2[pa].add(b); } else b.position.copy(b.userData.p); });
     sk.add(hs[0]); sk.bind(new T.Skeleton(hs)); sk.frustumCulled = false; sk.castShadow = sk.receiveShadow = true; yo.add(sk); yo.scale.setScalar(ESC); scene.add(yo);
     const car = mat('#c4ccd2', { metalness: .5, roughness: .35 }), neg = mat('#1d2329'), nar = mat('#ff6b3d');
@@ -398,8 +400,8 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     malla(OBRA.saco, new T.MeshStandardMaterial({ vertexColors: true, roughness: .5, side: T.DoubleSide }), -.45, .022, -.22, camp);
     malla(new T.BoxGeometry(.36, .018, 1.16), mat('#39454f', { roughness: 1 }), -.45, .030, -.76, camp);
     { // la mochila es la misma que lleva puesta
-      const g0 = OBRA.persona, q = g0.attributes.position, ix = g0.index.array, I = []; for (let i = 0; i < ix.length; i += 3) { let ok = true; for (let k = 0; k < 3; k++) { const v = ix[i + k]; if (q.getZ(v) > -.118 || q.getY(v) < .90) ok = false; } if (ok) I.push(ix[i], ix[i + 1], ix[i + 2]); }
-      const g = new T.BufferGeometry(); ['position', 'normal', 'color'].forEach(n => g.setAttribute(n, g0.attributes[n])); g.setIndex(I); const b = malla(g, new T.MeshStandardMaterial({ vertexColors: true, roughness: .75, side: T.DoubleSide }), .47, -.275, -1.02, camp); b.scale.setScalar(.33); b.rotation.set(-.10, Math.PI - .5, 0); b.position.x += .03; }
+      const g0 = OBRA.persona, ix = g0.index.array, I = ix.slice(OBRA.moc);
+      const g = new T.BufferGeometry(); ['position', 'normal', 'color', 'uv'].forEach(n => g.setAttribute(n, g0.attributes[n])); g.setIndex(new T.BufferAttribute(I, 1)); const b = malla(g, OBRA.personaM, .47, -.275, -1.02, camp); b.scale.setScalar(.33); b.rotation.set(-.10, Math.PI - .5, 0); b.position.x += .03; }
     const met = mat('#2a3036', { metalness: .5, roughness: .4 }); malla(new T.CylinderGeometry(.034, .038, .016, 20), met, .24, .218, -1.28, camp); malla(new T.CylinderGeometry(.025, .025, .06, 20), new T.MeshBasicMaterial({ color: new T.Color(2.6, 1.7, .85) }), .24, .256, -1.28, camp, false); malla(new T.CylinderGeometry(.018, .034, .018, 20), met, .24, .294, -1.28, camp); const asa = malla(new T.TorusGeometry(.024, .003, 8, 20, Math.PI), met, .24, .302, -1.28, camp);
     const tec = lienzo(512, 320, g => { g.fillStyle = '#aeb6bd'; g.fillRect(0, 0, 512, 320); g.fillStyle = '#14181c'; for (let f = 0; f < 5; f++) for (let k = 0; k < 14; k++) { if (f === 4 && k > 3 && k < 10) { if (k === 4) g.fillRect(24 + k * 33.4, 20 + f * 31, 33.4 * 6 - 5, 26); continue; } g.fillRect(24 + k * 33.4, 20 + f * 31, 28, 26); } g.fillStyle = '#9ba3ab'; g.fillRect(170, 196, 172, 104); });
     const alu = mat('#aab2ba', { metalness: .55, roughness: .38 }); malla(caja(.36, .010, .23), alu, 0, .216, -1.125, camp); const tk = malla(new T.PlaneGeometry(.355, .222), new T.MeshStandardMaterial({ map: tec, roughness: .5, metalness: .2 }), 0, .2215, -1.125, camp); tk.rotation.x = -Math.PI / 2;
