@@ -99,7 +99,7 @@ html:not(.m3d) .intro p{display:none}
 .m3d #herramientas{padding-bottom:58vh}
 .m3d .contact{min-height:calc(100vh - 80px);min-height:calc(100svh - 80px);padding:max(84px,11vh) 0 0}
 .m3d .contact h2{font-size:clamp(58px,min(10vw,17vh),150px)}
-.m3d .contact>p{color:var(--ink);text-shadow:0 1px 18px rgba(8,12,18,.8)}
+.m3d .contact>p{color:#fff;font-weight:500;text-shadow:0 1px 3px rgba(8,12,18,.85),0 0 14px rgba(8,12,18,.75),0 0 34px rgba(8,12,18,.6)}
 .m3d .contact .btn.sec{background:rgba(12,17,22,.72)}
 .m3d .contact .summit{background:rgba(12,17,22,.72)}
 .m3d footer{background:rgba(12,17,22,.8);border-color:transparent;color:var(--ink2)}
@@ -1088,7 +1088,7 @@ const alti = (() => {
   addEventListener('scroll', pinta, { passive: true }); addEventListener('resize', pinta); pinta();
   const plano = () => { raiz.classList.remove('m3d'); $('#mundo').style.display = 'none'; alti.layout(); };
   const js = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=4'))
+  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=5'))
     .then(() => iniciarMundo({ base: 'mundo/', escena: sec, cima: $('#contacto'), alFallar: plano })).catch(e => { console.error(e); plano(); });
   document.readyState === 'complete' ? carga() : addEventListener('load', carga);
 })();
@@ -1131,7 +1131,7 @@ $$('.stats, .kit').forEach(g => {
   const box = $('#snow'), wind = $('#snowWind'); if (!box || reduce) return;
   let op = -1, wx = 0, lastPx = P.sx;
   (function loop() {
-    const amt = clamp((S.prog - (document.documentElement.classList.contains('m3d') ? .84 : .62)) / .16, 0, 1), o = Math.round(amt * 20) / 20;
+    const amt = document.documentElement.classList.contains('m3d') ? 0 : clamp((S.prog - .62) / .16, 0, 1), o = Math.round(amt * 20) / 20;
     if (o !== op) { op = o; box.style.opacity = o; box.style.visibility = o > 0 ? 'visible' : 'hidden'; }
     if (o > 0) {
       const target = clamp((P.sx - lastPx) * 2.5, -40, 40); lastPx = P.sx;
