@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=6';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=7';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -353,7 +353,9 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     OBRA.persona = g; OBRA.moc = h.moc; const m = OBRA.personaM = new T.MeshStandardMaterial({ vertexColors: true, roughness: .74, map: tY, normalMap: tN, normalScale: new T.Vector2(1, -1) });
     // un filo de luz en el contorno, como a contraluz
     m.onBeforeCompile = s => { s.uniforms.uFilo = { value: u.uSolCol.value }; s.fragmentShader = 'uniform vec3 uFilo;\n' + s.fragmentShader.replace('#include <output_fragment>', 'outgoingLight += diffuseColor.rgb * uFilo * pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.) * .45;\n#include <output_fragment>'); };
-    const sk = new T.SkinnedMesh(g, m), hs = []; h.h.forEach(([nom, pa, ps]) => { const b = new T.Bone(); b.userData.p = new T.Vector3(...ps); b.name = nom; H2[nom] = b; hs.push(b); if (pa) { b.position.copy(b.userData.p).sub(H2[pa].userData.p); H2[pa].add(b); } else b.position.copy(b.userData.p); });
+    // el pelo brilla algo más que la ropa
+    const mp = m.clone(); mp.roughness = .52; mp.onBeforeCompile = m.onBeforeCompile; g.addGroup(0, h.pelo, 0); g.addGroup(h.pelo, h.moc - h.pelo, 1); g.addGroup(h.moc, h.i - h.moc, 0);
+    const sk = new T.SkinnedMesh(g, [m, mp]), hs = []; h.h.forEach(([nom, pa, ps]) => { const b = new T.Bone(); b.userData.p = new T.Vector3(...ps); b.name = nom; H2[nom] = b; hs.push(b); if (pa) { b.position.copy(b.userData.p).sub(H2[pa].userData.p); H2[pa].add(b); } else b.position.copy(b.userData.p); });
     sk.add(hs[0]); sk.bind(new T.Skeleton(hs)); sk.frustumCulled = false; sk.castShadow = sk.receiveShadow = true; yo.add(sk); yo.scale.setScalar(ESC); scene.add(yo);
     const car = mat('#c4ccd2', { metalness: .5, roughness: .35 }), neg = mat('#1d2329'), nar = mat('#ff6b3d');
     for (let i = 0; i < 2; i++) { const b = new T.Group(); malla(new T.CylinderGeometry(.0085, .0055, .72, 8), car, 0, -.74, 0, b); malla(new T.CylinderGeometry(.011, .009, .42, 8), nar, 0, -.24, 0, b); malla(new T.CylinderGeometry(.017, .014, .15, 10), neg, 0, .01, 0, b); malla(new T.SphereGeometry(.019, 10, 8), neg, 0, .09, 0, b); malla(new T.CylinderGeometry(.034, .026, .012, 12), neg, 0, -1.02, 0, b); yo.add(b); palos.push(b); }
