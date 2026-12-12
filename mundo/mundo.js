@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=7';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=8';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
