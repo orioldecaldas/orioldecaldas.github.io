@@ -5,15 +5,15 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=8';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=9';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
   const cargaImg = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + n + V; });
   const cargaGz = n => fetch(base + n + V).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); });
-  const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, iYo, iYoN, iCima, iNieve, iPiedra, iAlba, iDia, iOcaso, obras, cimaB] = await Promise.all([
+  const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, iYo, iYoN, iCima, iNieve, iPiedra, iAlba, iDia, iOcaso, iSenda, iRocaN, obras, cimaB] = await Promise.all([
     fetch(base + 'datos.json' + V).then(r => { if (!r.ok) throw 0; return r.json(); }), cargaGz('relieve.bin'), cargaGz('persona.bin'),
-    ...['foto.jpg', 'hierba.jpg', 'roca.jpg', 'grava.jpg', 'alturas.jpg', 'pinos.webp', 'nuria.webp', 'lona.webp', 'persona.webp', 'persona_n.webp', movil ? 'cima_m.webp' : 'cima.webp', movil ? 'nieve_m.webp' : 'nieve.webp', 'piedras.webp', 'cielo_alba.webp', 'cielo_dia.webp', 'cielo_ocaso.webp'].map(cargaImg), cargaGz('obras.bin'), cargaGz('cima.bin')]);
+    ...['foto.jpg', 'hierba.jpg', 'roca.jpg', 'grava.jpg', 'alturas.jpg', 'pinos.webp', 'nuria.webp', 'lona.webp', 'persona.webp', 'persona_n.webp', movil ? 'cima_m.webp' : 'cima.webp', movil ? 'nieve_m.webp' : 'nieve.webp', 'piedras.webp', 'cielo_alba.webp', 'cielo_dia.webp', 'cielo_ocaso.webp', 'senda.webp', 'roca_n.jpg'].map(cargaImg), cargaGz('obras.bin'), cargaGz('cima.bin')]);
   const M = datos.m, U = 120 / (M - 1), alt = new Float32Array(M * M), b8 = new Uint8Array(buf), luzV = b8.subarray(M * M * 2);
   for (let j = 0; j < M; j++) { let a = 0; for (let i = 0; i < M; i++) { const k = j * M + i; a += ((b8[k] | b8[M * M + k] << 8) << 16) >> 16; alt[k] = a / 10; } }
 
@@ -100,7 +100,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     uCenit: { value: new T.Color() }, uHoriz: { value: new T.Color() }, uSolCol: { value: new T.Color() }, uSol: { value: new T.Vector3(0, 1, 0) }, uAmb: { value: new T.Color() },
     uNoche: { value: 0 }, uNiebla: { value: .02 }, uNieve: { value: 0 }, uT: { value: 0 }, uLinea: { value: .3 }, uLuz: { value: new T.Vector3() }, uLuzI: { value: 0 },
     uCa: { value: null }, uCb: { value: null }, uCm: { value: 0 }, uGa: { value: 0 },
-    uMapa: { value: textura(foto, false, 16) }, uR: { value: ruido }, uH: { value: ht }, uHi: { value: textura(iHierba) }, uRo: { value: textura(iRoca) }, uGr: { value: textura(iGrava) }, uAl: { value: textura(iAlt) },
+    uMapa: { value: textura(foto, false, 16) }, uR: { value: ruido }, uH: { value: ht }, uHi: { value: textura(iHierba) }, uRo: { value: textura(iRoca) }, uGr: { value: textura(iGrava) }, uAl: { value: textura(iAlt) }, uSe: { value: textura(iSenda) },
   };
   const CIELOS = [iAlba, iDia, iOcaso].map(i => { const t = textura(i, false, 4); t.wrapS = T.RepeatWrapping; return t; }); u.uCa.value = u.uCb.value = CIELOS[0];
   const conLuces = o => ({ ...T.UniformsUtils.clone(T.UniformsLib.lights), ...u, ...o });
@@ -112,7 +112,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
       #include <shadowmap_vertex>
       }`,
     fragmentShader: SOMBRA_F + `
-      varying vec3 vP, vN; varying float vD; uniform sampler2D uMapa, uR, uH, uHi, uRo, uGr, uAl; uniform vec3 uAmb, uLuz; uniform float uNiebla, uNieve, uLinea, uLuzI;
+      varying vec3 vP, vN; varying float vD; uniform sampler2D uMapa, uR, uH, uHi, uRo, uGr, uAl, uSe; uniform vec3 uAmb, uLuz; uniform float uNiebla, uNieve, uLinea, uLuzI;
       ${CIELO}
       vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture2D(t, p.zy).rgb * w.x + texture2D(t, p.xz).rgb * w.y + texture2D(t, p.xy).rgb * w.z; }
       void main(){
@@ -124,7 +124,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
         vec3 f = texture2D(uMapa, uv).rgb; vec3 fl = textureLod(uMapa, uv, 4.5).rgb;
         float n1 = texture2D(uR, vP.xz * .11).r, n2 = texture2D(uR, vP.xz * .37 + .3).r, n0 = texture2D(uR, vP.xz * .021).r;
         // qué hay en cada sitio: hierba, roca o piedra suelta
-        float h1 = texture2D(uAl, vP.xz * .9).r, h2 = dot(vec3(texture2D(uAl, vP.zy * .42).g, texture2D(uAl, vP.xz * .42).g, texture2D(uAl, vP.xy * .42).g), w), h3 = tri(uAl, vP * .55, w).b;
+        float h1 = texture2D(uAl, vP.xz * .9).r, h2 = dot(vec3(texture2D(uAl, vP.zy * .8).g, texture2D(uAl, vP.xz * .8).g, texture2D(uAl, vP.xy * .8).g), w), h3 = tri(uAl, vP * 1.4, w).b;
         float verde = clamp((f.g - f.r) * 5. + .62, 0., 1.);
         float kr = smoothstep(.83, .60, Ng.y + (n1 - .5) * .30) + smoothstep(27.4, 29.4, alti + (n1 - .5) * 3.) * .75;
         float kg = smoothstep(.42, .70, n2 * .55 + n1 * .35 + smoothstep(22.5, 28., alti) * .36 - verde * .12) * .9;
@@ -134,23 +134,29 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
         vec3 b = max(vec3(a1, a2, a3) - mx, 0.); b /= b.x + b.y + b.z;
         // texturas a dos escalas, para que no se vea la repetición
         vec3 t1 = mix(texture2D(uHi, vP.xz * .9).rgb, texture2D(uHi, vP.zx * .27 + .37).rgb, .42);
-        vec3 t2 = mix(tri(uRo, vP * .42, w), tri(uRo, vP.yzx * .093 + .21, w.yzx), .48);
-        vec3 t3 = mix(tri(uGr, vP * .55, w), tri(uGr, vP.yzx * .17 + .11, w.yzx), .38); t3 = mix(t3, vec3(.55, .52, .47), .30) * 1.12;
+        vec3 t2 = mix(tri(uRo, vP * .8, w), tri(uRo, vP.yzx * .19 + .21, w.yzx), .40);
+        vec3 t3 = mix(tri(uGr, vP * 1.4, w), tri(uGr, vP.yzx * .45 + .11, w.yzx), .35) * 1.08;
+        vec4 se = mix(texture2D(uSe, vP.xz * 1.6), texture2D(uSe, vP.zx * .55 + .31), .30);          // el camino: tierra pisada con piedras
+        h3 = mix(h3, se.a, senda);
         t1 *= mix(vec3(1.10, .94, .70), vec3(.92, 1.06, .86), clamp(verde * .75 + (n0 - .5) * 1.3, 0., 1.)) * 1.22;
-        t3 = mix(t3, mix(t3, vec3(.50, .39, .27), .62) * .98, senda);
+        t3 = mix(t3, se.rgb * 1.05, senda);
         vec3 det = t1 * b.x + t2 * b.y * 1.02 + t3 * b.z;
         float lf = dot(fl, vec3(.333)), l0 = dot(f, vec3(.333));
         det *= mix(1., clamp(l0 / max(lf, .04), .62, 1.5), .55);                       // las manchas de la foto real
         vec3 lejos = pow(f, vec3(.86)) * 1.10 * (.72 + .56 * dot(tri(uRo, vP * .06, w), vec3(.62)));
-        lejos = mix(vec3(dot(lejos, vec3(.3, .59, .11))), lejos, .74) * vec3(.90, .86, .84); lejos = mix(lejos, t2 * .92, b.y * .55);
+        lejos = mix(vec3(dot(lejos, vec3(.3, .59, .11))), lejos, .66) * vec3(.88, .86, .85); lejos = mix(lejos, t2 * .95, b.y * .70);
         vec3 c = mix(lejos, det, .45 + .55 * cerca);
         c *= .82 + .36 * n0;
         // relieve de la textura
-        float al = h1 * b.x * .45 + h2 * b.y * 1.4 + h3 * b.z * .5 * (1. - senda * .6);
+        float al = h1 * b.x * .45 + h2 * b.y * 1.4 + h3 * b.z * .5;
         vec3 px = dFdx(vP), py = dFdy(vP), r1 = cross(py, Ng), r2 = cross(Ng, px); float dt = dot(px, r1);
         vec3 gr = sign(dt) * (dFdx(al) * r1 + dFdy(al) * r2);
         float fb = .016 * cerca;
         vec3 N = normalize(abs(dt) * Ng - fb * gr);
+        float hl = dot(vec3(texture2D(uAl, vP.zy * .13).g, texture2D(uAl, vP.xz * .13).g, texture2D(uAl, vP.xy * .13).g), w) * .65 + texture2D(uR, vP.xz * .045).r * .35;
+        float kl = (1. - cerca) * (.35 + .65 * smoothstep(.92, .62, Ng.y)) * (1. - senda);
+        vec3 gl = sign(dt) * (dFdx(hl) * r1 + dFdy(hl) * r2);
+        N = normalize(N * abs(dt) - .10 * kl * gl);
         vec3 bx = texture2D(uR, vP.zy * .09).rgb, by = texture2D(uR, vP.xz * .09).rgb, bz = texture2D(uR, vP.xy * .09).rgb;
         N = normalize(N - (vec3(by.g - .5, 0., by.b - .5) * w.y + vec3(bz.g - .5, bz.b - .5, 0.) * w.z + vec3(0., bx.b - .5, bx.g - .5) * w.x) * (.30 + .75 * b.y) * (1. - senda));
         // nieve
@@ -169,9 +175,6 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
         luz += vec3(1., .50, .20) * uLuzI * max(dot(N, L / dl) * .8 + .2, 0.) / (1. + dl * dl * 1.5);
         c *= luz;
         vec3 hv = normalize(uSol - Vv); c += uSolCol * pow(max(dot(N, hv), 0.), mix(22., 60., nv)) * (.05 * b.y + .14 * nv) * som;
-        // curvas de nivel cada 50 m
-        float q = alti * 2., fw = fwidth(q); float l = abs(fract(q - .5) - .5) / max(fw, 1e-4); float maes = step(.5, 1. - abs(mod(floor(q + .5), 4.)));
-        c = mix(c, vec3(1., .55, .35), (1. - smoothstep(.6, 1.5, l)) * (1. - smoothstep(.10, .3, fw)) * uLinea * (.35 + .65 * maes) * smoothstep(9., 20., dist));
         // aire: más denso en el fondo del valle
         float nb = 1. - exp(-pow(dist * uNiebla * (1. + .55 * smoothstep(24., 18., alti)), 1.5));
         float borde = smoothstep(46., 59.5, max(abs(vP.x), abs(vP.z)));
@@ -265,18 +268,19 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
 
   /* ---------- rocas ---------- */
   const texR = new T.Texture(iRoca); texR.wrapS = texR.wrapT = T.RepeatWrapping; texR.encoding = T.sRGBEncoding; texR.anisotropy = 8; texR.needsUpdate = true;
-  const matRoca = new T.MeshStandardMaterial({ map: texR, roughness: .95, color: 0xd8d6d2 });
+  const texRN = new T.Texture(iRocaN); texRN.wrapS = texRN.wrapT = T.RepeatWrapping; texRN.anisotropy = 8; texRN.needsUpdate = true;
+  const matRoca = new T.MeshStandardMaterial({ map: texR, normalMap: texRN, normalScale: new T.Vector2(1.2, 1.2), roughness: .9, color: 0x9ea3a8 });
   const roca = (s, det = 5) => { const a = azar(s), g = new T.IcosahedronGeometry(1, det), p = g.attributes.position, uv = g.attributes.uv, v = new T.Vector3(), pl = []; for (let i = 0; i < 13; i++) pl.push([new T.Vector3(a() * 2 - 1, a() * 2 - 1, a() * 2 - 1).normalize(), .62 + a() * .34]);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let r = 1.05; pl.forEach(([n, d]) => { const c = n.dot(v); if (c > .05) { const q = d / c, h = Math.max(.10 - Math.abs(r - q), 0) / .10; r = Math.min(r, q) - h * h * .025; } }); r += (rui(v.x * .5 + s * .13, v.y * .5 + v.z * .37) - .5) * .13 + (rui(v.x * 1.7, v.y * 1.7 + v.z * 1.3) - .5) * .05; p.setXYZ(i, v.x * r, v.y * r, v.z * r); }
     g.computeVertexNormals();                                          // aristas suavizadas: media de normales por posición
     const n = g.attributes.normal, mm = new Map(), cl = i => `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`; for (let i = 0; i < p.count; i++) { const k = cl(i), q = mm.get(k) || new T.Vector3(); q.x += n.getX(i); q.y += n.getY(i); q.z += n.getZ(i); mm.set(k, q); }
-    for (let i = 0; i < p.count; i++) { const q = mm.get(cl(i)).clone().normalize(); n.setXYZ(i, q.x, q.y, q.z); const ax = Math.abs(v.fromBufferAttribute(n, i - i % 3 + 0).x), ay = Math.abs(v.y), az = Math.abs(v.z); const P = [p.getX(i), p.getY(i), p.getZ(i)]; ax > ay && ax > az ? uv.setXY(i, P[2] * .35, P[1] * .35) : ay > az ? uv.setXY(i, P[0] * .35, P[2] * .35) : uv.setXY(i, P[0] * .35, P[1] * .35); } return g; };
+    for (let i = 0; i < p.count; i++) { const q = mm.get(cl(i)).clone().normalize(); n.setXYZ(i, q.x, q.y, q.z); const ax = Math.abs(v.fromBufferAttribute(n, i - i % 3 + 0).x), ay = Math.abs(v.y), az = Math.abs(v.z); const P = [p.getX(i), p.getY(i), p.getZ(i)]; ax > ay && ax > az ? uv.setXY(i, P[2] * .6, P[1] * .6) : ay > az ? uv.setXY(i, P[0] * .6, P[2] * .6) : uv.setXY(i, P[0] * .6, P[1] * .6); } return g; };
   {
     const np = movil ? 260 : 760, gs = [3, 14, 27, 41].map(s => roca(s, movil ? 3 : 5)), L = gs.map(() => []), o = new T.Object3D(), c2 = new T.Color();
     for (let i = 0; i < np; i++) { const r = k => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v); };
       const t = .12 + r(1) * .88, c = ruta.getPointAt(t), a = r(2) * 6.28, d = .16 + r(3) * r(3) * 4.6, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d, dr = Math.abs(dRuta(x, z)); if (Math.hypot(x - medio.x, z - medio.z) < 2.1 || (t > .97 && d < .7)) continue;
       const s = Math.min((.018 + r(4) ** 4 * .17) * (.6 + t * .7), Math.max(.012, (dr - .06) * .55)); o.position.set(x, 0, z); enSuelo(o.position, -s * .22); o.scale.set(s, s * (.6 + r(5) * .4), s * (.75 + r(6) * .45)); o.rotation.set((r(7) - .5) * .8, r(8) * 6, (r(9) - .5) * .8); o.updateMatrix(); L[i % 4].push([o.matrix.clone(), .72 + r(10) * .4, r(11)]); }
-    gs.forEach((g, k) => { const im = new T.InstancedMesh(g, matRoca, L[k].length); L[k].forEach(([m, b, w], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c2.setRGB(b * (1 + w * .06), b, b * (1 - w * .08))); }); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; scene.add(im); });
+    gs.forEach((g, k) => { const im = new T.InstancedMesh(g, matRoca, L[k].length); L[k].forEach(([m, b, w], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c2.setRGB(b * (1 - w * .03), b, b * (1 + w * .04))); }); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; scene.add(im); });
   }
   await respira();
 
@@ -324,7 +328,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const m = new T.Mesh(g, new T.ShaderMaterial({ uniforms: caminoU, transparent: true, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3,
       vertexShader: 'attribute float t, l; varying float vT, vD, vL; void main(){ vT = t; vL = l; vec4 p = modelViewMatrix * vec4(position, 1.); vD = -p.z; gl_Position = projectionMatrix * p; }',
       fragmentShader: `varying float vT, vD, vL; uniform float uA, uN; uniform vec2 uC; void main(){ if (vT > uC.x && vT < uC.y) discard; float h = step(vT, uA); float q = abs(fract(vT * ${(LARGO * 5).toFixed(1)}) - .5), r = 1. - smoothstep(.17, .20, q);
-        float bo = 1. - smoothstep(mix(.45, .80, h), mix(.6, 1., h), abs(vL)); float a = mix(r * .42, .95, h) * bo * (1. - smoothstep(30., 60., vD)); vec3 c = mix(vec3(1.), vec3(1., .40, .20), h); c = mix(c, vec3(1., .85, .6), h * smoothstep(.015, 0., uA - vT) * .8); gl_FragColor = vec4(pow(c * uN, vec3(2.2)) * mix(1., 1.35, h), a); }` }));
+        float bo = 1. - smoothstep(mix(.45, .80, h), mix(.6, 1., h), abs(vL)); float a = .95 * h * bo * (1. - smoothstep(30., 60., vD)); vec3 c = mix(vec3(1.), vec3(1., .40, .20), h); c = mix(c, vec3(1., .85, .6), h * smoothstep(.015, 0., uA - vT) * .8); gl_FragColor = vec4(pow(c * uN, vec3(2.2)) * mix(1., 1.35, h), a); }` }));
     m.frustumCulled = false; m.renderOrder = 5; scene.add(m);
   }
 

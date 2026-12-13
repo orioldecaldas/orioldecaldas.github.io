@@ -11,3 +11,7 @@ Para verla en local:
 ```bash
 python -m http.server 8000
 ```
+
+## Créditos
+
+Texturas de roca, pedrera y camino: [Poly Haven](https://polyhaven.com) (CC0).
