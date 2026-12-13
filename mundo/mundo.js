@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=10';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=11';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -261,17 +261,20 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
           for (let i = 0; i < q.count; i++) { const x = q.getX(i) + .51, w = q.getY(i), h = -cae * x * l + .16 * Math.sin(x * 3) * l - Math.abs(w) * l * .55 + w * gi * l, z = w * l, d = x * l; U2.setXY(i, .5 + U2.getX(i) * .5, r + .002 + U2.getY(i) * .496); q.setXYZ(i, ca * d - sa * z, y + h, sa * d + ca * z); const m = new T.Vector3(ca * d - sa * z, .07 + x * .10, sa * d + ca * z).normalize(); N.setXYZ(i, m.x, m.y, m.z); } gs.push(g); } }
       return une(gs); };
     const lejano = v => { const gs = []; cruz(v, 3, gs); return une(gs); };
+    const copa = g => { const q = g.attributes.position, oc = new Float32Array(q.count); for (let i = 0; i < q.count; i++) { const y = clamp(q.getY(i)), R = .27 * Math.pow(1 - y, .8) + .03, rr = clamp(Math.hypot(q.getX(i), q.getZ(i)) / R); oc[i] = (.22 + .78 * Math.pow(rr, 1.3)) * (.62 + .38 * y); } g.setAttribute('oc', new T.BufferAttribute(oc, 1)); return g; };
     const cercaT = [], lejosT = []; datos.bosque.slice(0, movil ? 1700 : 4000).forEach(([x, z], i) => { const d = bil(dG, DN, .5, x, z); if (d < 1.15 || estorba(x, z)) return; (d < (movil ? 2.2 : 4) ? cercaT : lejosT).push([x, z, i, d]); });
     const m = new T.MeshLambertMaterial({ map: tex, alphaTest: .4, side: T.DoubleSide, alphaToCoverage: true }), o = new T.Object3D(), col = new T.Color();
-    m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 geometryNormal = normal; { float q = smoothstep(.9, 1.3, length(vViewPosition)); if (fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00583)))) >= q) discard; }')
+    m.onBeforeCompile = s => { s.uniforms.uNiebla = u.uNiebla; s.uniforms.uHoriz = u.uHoriz;
+      s.vertexShader = 'attribute float oc; varying float vOc;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOc = oc;');
+      s.fragmentShader = 'uniform float uNiebla; uniform vec3 uHoriz; varying float vOc;\n' + s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 geometryNormal = normal; { float q = smoothstep(.9, 1.3, length(vViewPosition)); if (fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00583)))) >= q) discard; }')
       // las agujas no se pierden de lejos: el borde se afila según el tamaño en pantalla
-      .replace('#include <alphatest_fragment>', 'vec2 tx = vUv * vec2(2048., 1024.), d1 = dFdx(tx), d2 = dFdy(tx); float mm = max(0., .5 * log2(max(dot(d1, d1), dot(d2, d2)))), al0 = diffuseColor.a; float alfa = mix(clamp((al0 - .42) / max(fwidth(al0), .001) + .5, 0., 1.), clamp((al0 - .14) * (1.25 + mm * .10), 0., 1.), smoothstep(.2, 1.2, mm)); if (alfa < .08) discard; float dentro = vUv.x > .5 ? mix(.34, 1.12, smoothstep(.5, .92, vUv.x)) : 1.; diffuseColor.rgb *= dentro * (gl_FrontFacing || vUv.x < .5 ? 1. : .62);')
-      .replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vUv, -.9);').replace('#include <output_fragment>', '#include <output_fragment>\ngl_FragColor.a = alfa;'); };
+      .replace('#include <alphatest_fragment>', 'vec2 tx = vUv * vec2(2048., 1024.), d1 = dFdx(tx), d2 = dFdy(tx); float mm = max(0., .5 * log2(max(dot(d1, d1), dot(d2, d2)))), al0 = diffuseColor.a; float alfa = mix(clamp((al0 - .42) / max(fwidth(al0), .001) + .5, 0., 1.), clamp((al0 - .14) * (1.25 + mm * .10), 0., 1.), smoothstep(.2, 1.2, mm)); if (alfa < .08) discard; float dentro = vUv.x > .5 ? mix(.34, 1.12, smoothstep(.5, .92, vUv.x)) : 1.; diffuseColor.rgb *= dentro * vOc * (gl_FrontFacing || vUv.x < .5 ? 1. : .62);')
+      .replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vUv, -.9);').replace('#include <output_fragment>', '#include <output_fragment>\nfloat dd = pow(length(vViewPosition) * uNiebla, 1.3) * .45; vec3 ex = exp(-dd * vec3(.62, .80, 1.12)); gl_FragColor.rgb = gl_FragColor.rgb * ex + pow(uHoriz, vec3(2.2)) * vec3(.80, .90, 1.05) * (1. - ex);\ngl_FragColor.a = alfa;'); };
     m.extensions = { derivatives: true };
     const prof = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, map: tex, alphaTest: .4, side: T.DoubleSide });
-    [[cercaT, [arbol(0, movil ? 11 : 19, movil ? 2 : 3, azar(3)), arbol(1, movil ? 10 : 16, movil ? 2 : 3, azar(9))]], [lejosT, [lejano(0), lejano(1)]]].forEach(([L, gs], w) => gs.forEach((g, v) => {
+    [[cercaT, [arbol(0, movil ? 11 : 19, movil ? 2 : 3, azar(3)), arbol(1, movil ? 10 : 16, movil ? 2 : 3, azar(9))].map(copa)], [lejosT, [lejano(0), lejano(1)].map(copa)]].forEach(([L, gs], w) => gs.forEach((g, v) => {
       const S = L.filter((_, i) => i % gs.length === v), im = new T.InstancedMesh(g, m, S.length);
-      S.forEach(([x, z, i, d], k) => { const r = (i * 7919 % 1000) / 1000, r2 = (i * 5381 % 1000) / 1000, s = Math.min(.62 + d * .55, .85 + r * .95); o.position.set(x, Y(muestra(x, z)) - .03, z); o.rotation.set((r2 - .5) * .07, r * 6.28, (r - .5) * .07); o.scale.set(s * (.88 + r2 * .35), s, s * (.88 + r2 * .35)); o.updateMatrix(); im.setMatrixAt(k, o.matrix); im.setColorAt(k, col.setHSL(.09 + r2 * .09, .30, .35 + r * .17)); });
+      S.forEach(([x, z, i, d], k) => { const r = (i * 7919 % 1000) / 1000, r2 = (i * 5381 % 1000) / 1000, s = Math.min(.62 + d * .55, .85 + r * .95); o.position.set(x, Y(muestra(x, z)) - .03, z); o.rotation.set((r2 - .5) * .07, r * 6.28, (r - .5) * .07); const an = .78 + ((i * 2741 % 1000) / 1000) * .5; o.scale.set(s * an, s * (.85 + r2 * .35), s * an); o.updateMatrix(); im.setMatrixAt(k, o.matrix); im.setColorAt(k, col.setHSL(.22 + r2 * .10, .20 + r * .10, .33 + r * .14)); });
       im.frustumCulled = false; im.receiveShadow = !w; im.castShadow = !w; im.customDepthMaterial = prof; scene.add(im); }));
   }
   await respira();
