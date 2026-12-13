@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=9';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=10';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -60,14 +60,14 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const muestra = (x, z) => {
     const h = bic(x, z), dx = bic(x + .3, z) - h, dz = bic(x, z + .3) - h, pen = Math.min(1, Math.hypot(dx, dz) / 26), d = bil(dG, DN, .5, x, z), dc = Math.hypot(x - medio.x, z - medio.z), lib = suave(clamp((d - .25) / 2.2)) * suave(clamp((dc - 1.8) / 2.5));
     const r1 = 1 - Math.abs(rui(x * .031 + .3, z * .031) * 2 - 1), r2 = rui(x * .12, z * .12 + .4);
-    return h + lib * ((r1 - .72) * (6 + 34 * pen * pen) + (r2 - .5) * (5 + 12 * pen)) + (rui(x * .33, z * .33) - .5) * 3.4 * (.25 + .75 * lib) * suave(clamp((dc - .9) / 1.2));
+    return h + lib * ((r1 - .72) * (3 + 12 * pen * pen) + (r2 - .5) * (3 + 6 * pen)) + (rui(x * .33, z * .33) - .5) * 3.4 * (.25 + .75 * lib) * suave(clamp((dc - .9) / 1.2));
   };
   const Y = h => (h - BASE) / 100 * EX, enSuelo = (v, dy = 0) => { v.y = Y(muestra(v.x, v.z)) + dy; return v; };
   const normalEn = (x, z, e = .07) => new T.Vector3(Y(muestra(x - e, z)) - Y(muestra(x + e, z)), 2 * e, Y(muestra(x, z - e)) - Y(muestra(x, z + e))).normalize();
 
   const geos = [];
   {
-    const n = movil ? 241 : 481, c = 120 / (n - 1), h = new Float32Array(n * n);
+    const n = movil ? 321 : 641, c = 120 / (n - 1), h = new Float32Array(n * n);
     for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) h[j * n + i] = Y(muestra(i * c - 60, j * c - 60)); if (j % 80 === 0) await respira(); }
     const pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), dr = new Float32Array(n * n), ix = [], fino = [], R = movil ? 3.2 : 5, v = new T.Vector3();
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; pos.set([i * c - 60, h[k], j * c - 60], k * 3);
@@ -138,14 +138,22 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
         vec3 t3 = mix(tri(uGr, vP * 1.4, w), tri(uGr, vP.yzx * .45 + .11, w.yzx), .35) * 1.08;
         vec4 se = mix(texture2D(uSe, vP.xz * 1.6), texture2D(uSe, vP.zx * .55 + .31), .30);          // el camino: tierra pisada con piedras
         h3 = mix(h3, se.a, senda);
-        t1 *= mix(vec3(1.10, .94, .70), vec3(.92, 1.06, .86), clamp(verde * .75 + (n0 - .5) * 1.3, 0., 1.)) * 1.22;
+        t1 *= mix(vec3(1.08, .96, .76), vec3(.90, 1.0, .86), clamp(verde * .75 + (n0 - .5) * 1.3, 0., 1.)) * 1.12; t1 = mix(vec3(dot(t1, vec3(.3, .59, .11))), t1, .82);
         t3 = mix(t3, se.rgb * 1.05, senda);
         vec3 det = t1 * b.x + t2 * b.y * 1.02 + t3 * b.z;
         float lf = dot(fl, vec3(.333)), l0 = dot(f, vec3(.333));
         det *= mix(1., clamp(l0 / max(lf, .04), .62, 1.5), .55);                       // las manchas de la foto real
-        vec3 lejos = pow(f, vec3(.86)) * 1.10 * (.72 + .56 * dot(tri(uRo, vP * .06, w), vec3(.62)));
-        lejos = mix(vec3(dot(lejos, vec3(.3, .59, .11))), lejos, .66) * vec3(.88, .86, .85); lejos = mix(lejos, t2 * .95, b.y * .70);
-        vec3 c = mix(lejos, det, .45 + .55 * cerca);
+        vec3 lejos = f * .98 * (.80 + .40 * dot(tri(uRo, vP * .06, w), vec3(.62)));
+        float rosa = clamp((f.r - f.g) * 7. + .25, 0., 1.); lejos = mix(lejos, vec3(dot(lejos, vec3(.3, .59, .11))) * vec3(.92, .93, .95), rosa * .75);
+        lejos = mix(vec3(dot(lejos, vec3(.3, .59, .11))), lejos, 1.08); lejos = mix(lejos, t2 * .80, b.y * .45);
+        float e1 = 1.5 / ${M - 1}.0, hc = texture2D(uH, uh).r;
+        float cv = (texture2D(uH, uh + vec2(e1, 0.)).r + texture2D(uH, uh - vec2(e1, 0.)).r + texture2D(uH, uh + vec2(0., e1)).r + texture2D(uH, uh - vec2(0., e1)).r) * .25 - hc;
+        float cv2 = (texture2D(uH, uh + vec2(e1 * 3., 0.)).r + texture2D(uH, uh - vec2(e1 * 3., 0.)).r + texture2D(uH, uh + vec2(0., e1 * 3.)).r + texture2D(uH, uh - vec2(0., e1 * 3.)).r) * .25 - hc;
+        float hondo = clamp(cv * 120. + cv2 * 35., -1., 1.);
+        lejos *= 1. + .30 * hondo * (hondo < 0. ? -.55 : -1.);
+        lejos = mix(lejos, lejos * vec3(.80, .92, .78), clamp(hondo, 0., 1.) * .6);
+        lejos = mix(lejos, vec3(dot(lejos, vec3(.33))) * vec3(1.02, 1., .97) * 1.08, clamp(-hondo, 0., 1.) * .5);
+        vec3 c = mix(lejos, det, mix(.10, .45, medio) + .55 * cerca);
         c *= .82 + .36 * n0;
         // relieve de la textura
         float al = h1 * b.x * .45 + h2 * b.y * 1.4 + h3 * b.z * .5;
@@ -163,22 +171,24 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
         ${COTA} float nv = smoothstep(cota - .4, cota + .9, alti + (n1 - .5) * 3.2 + (n2 - .5) * 1.4 + (N.y - .80) * 5.5 - al * .5) * (1. - senda * .45);
         c = mix(c, vec3(.90, .94, 1.) * (.94 + .08 * n2), nv * .96); N = normalize(mix(N, Ng, nv * .55));
         // luz: sol con sombra de los montes y de los objetos, cielo tapado en los valles
-        float ao = texture2D(uH, uh).g; ao = mix(.42, 1.06, ao) * mix(1., .62 + .45 * smoothstep(.1, .6, al), cerca * (1. - nv) * (1. - senda)) * (1. + .42 * senda);
+        float ao = texture2D(uH, uh).g; ao = mix(.42, 1.06, ao) * (1. - .22 * clamp(hondo, 0., 1.) * (1. - cerca)) * mix(1., .62 + .45 * smoothstep(.1, .6, al), cerca * (1. - nv) * (1. - senda)) * (1. + .42 * senda);
         float so = 1.;
         #ifdef ALTA
         if (uNoche < .95) { float k = 0., paso = .35; for (int i = 0; i < 15; i++) { k += paso; paso *= 1.24; vec3 q = vP + uSol * k; float g = texture2D(uH, (q.xz + 60.) / 120.).r * ${EX.toFixed(2)}; so = min(so, 1. - smoothstep(-.02, .10, (g - q.y - .12) / k)); } }
         #endif
         so = mix(so, 1., uNoche); float som = so * getShadowMask();
         float d = max(dot(N, uSol), 0.), d0 = max(dot(Ng, uSol), 0.);
-        vec3 luz = uAmb * (.55 + .50 * N.y) * ao * 1.22 + uSolCol * mix(d, d0, .18) * som * 1.16 + uSolCol * uAmb * .16 * ao * max(dot(N, normalize(vec3(-uSol.x, .4, -uSol.z))), 0.);
+        vec3 luz = uAmb * (.46 + .50 * N.y) * ao * .98 + uSolCol * mix(d, d0, .12) * som * 1.12 + uSolCol * uAmb * .16 * ao * max(dot(N, normalize(vec3(-uSol.x, .4, -uSol.z))), 0.);
         vec3 L = uLuz - vP; float dl = length(L);
         luz += vec3(1., .50, .20) * uLuzI * max(dot(N, L / dl) * .8 + .2, 0.) / (1. + dl * dl * 1.5);
         c *= luz;
         vec3 hv = normalize(uSol - Vv); c += uSolCol * pow(max(dot(N, hv), 0.), mix(22., 60., nv)) * (.05 * b.y + .14 * nv) * som;
         // aire: más denso en el fondo del valle
-        float nb = 1. - exp(-pow(dist * uNiebla * (1. + .55 * smoothstep(24., 18., alti)), 1.5));
-        float borde = smoothstep(46., 59.5, max(abs(vP.x), abs(vP.z)));
-        c = mix(c, cielo(normalize(vec3(Vv.x, max(Vv.y, .015), Vv.z))), clamp(max(nb, borde), 0., 1.));
+        float dd = pow(dist * uNiebla * (1. + .55 * smoothstep(24., 18., alti)), 1.3) * .45;
+        vec3 ex = exp(-dd * vec3(.62, .80, 1.12));
+        vec3 dc = normalize(vec3(Vv.x, max(Vv.y, .015), Vv.z)), isc = mix(cielo(dc), uHoriz * vec3(.80, .90, 1.05), .45) + uSolCol * pow(max(dot(Vv, uSol), 0.), 6.) * .22 * (1. - uNoche);
+        float borde = smoothstep(52., 59.8, max(abs(vP.x), abs(vP.z)));
+        c = c * ex + isc * (1. - ex); c = mix(c, cielo(dc), borde);
         ${SALE('c')}
       }` });
   geos.forEach((g, i) => { const m = new T.Mesh(g, suelo); m.receiveShadow = true; m.frustumCulled = i === 0; if (i) m.frustumCulled = false; m.renderOrder = 3; scene.add(m); });
@@ -269,7 +279,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   /* ---------- rocas ---------- */
   const texR = new T.Texture(iRoca); texR.wrapS = texR.wrapT = T.RepeatWrapping; texR.encoding = T.sRGBEncoding; texR.anisotropy = 8; texR.needsUpdate = true;
   const texRN = new T.Texture(iRocaN); texRN.wrapS = texRN.wrapT = T.RepeatWrapping; texRN.anisotropy = 8; texRN.needsUpdate = true;
-  const matRoca = new T.MeshStandardMaterial({ map: texR, normalMap: texRN, normalScale: new T.Vector2(1.2, 1.2), roughness: .9, color: 0x9ea3a8 });
+  const matRoca = new T.MeshStandardMaterial({ map: texR, normalMap: texRN, normalScale: new T.Vector2(1.2, 1.2), roughness: .92, color: 0x83878b });
   const roca = (s, det = 5) => { const a = azar(s), g = new T.IcosahedronGeometry(1, det), p = g.attributes.position, uv = g.attributes.uv, v = new T.Vector3(), pl = []; for (let i = 0; i < 13; i++) pl.push([new T.Vector3(a() * 2 - 1, a() * 2 - 1, a() * 2 - 1).normalize(), .62 + a() * .34]);
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let r = 1.05; pl.forEach(([n, d]) => { const c = n.dot(v); if (c > .05) { const q = d / c, h = Math.max(.10 - Math.abs(r - q), 0) / .10; r = Math.min(r, q) - h * h * .025; } }); r += (rui(v.x * .5 + s * .13, v.y * .5 + v.z * .37) - .5) * .13 + (rui(v.x * 1.7, v.y * 1.7 + v.z * 1.3) - .5) * .05; p.setXYZ(i, v.x * r, v.y * r, v.z * r); }
     g.computeVertexNormals();                                          // aristas suavizadas: media de normales por posición
@@ -279,7 +289,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const np = movil ? 260 : 760, gs = [3, 14, 27, 41].map(s => roca(s, movil ? 3 : 5)), L = gs.map(() => []), o = new T.Object3D(), c2 = new T.Color();
     for (let i = 0; i < np; i++) { const r = k => { const v = Math.sin(i * 12.9 + k * 78.2) * 43758.5; return v - Math.floor(v); };
       const t = .12 + r(1) * .88, c = ruta.getPointAt(t), a = r(2) * 6.28, d = .16 + r(3) * r(3) * 4.6, x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d, dr = Math.abs(dRuta(x, z)); if (Math.hypot(x - medio.x, z - medio.z) < 2.1 || (t > .97 && d < .7)) continue;
-      const s = Math.min((.018 + r(4) ** 4 * .17) * (.6 + t * .7), Math.max(.012, (dr - .06) * .55)); o.position.set(x, 0, z); enSuelo(o.position, -s * .22); o.scale.set(s, s * (.6 + r(5) * .4), s * (.75 + r(6) * .45)); o.rotation.set((r(7) - .5) * .8, r(8) * 6, (r(9) - .5) * .8); o.updateMatrix(); L[i % 4].push([o.matrix.clone(), .72 + r(10) * .4, r(11)]); }
+      const s = Math.min((.018 + r(4) ** 4 * .17) * (.6 + t * .7), Math.max(.012, (dr - .06) * .55)); o.position.set(x, 0, z); enSuelo(o.position, -s * .36); o.scale.set(s, s * (.48 + r(5) * .36), s * (.75 + r(6) * .45)); o.rotation.set((r(7) - .5) * .8, r(8) * 6, (r(9) - .5) * .8); o.updateMatrix(); L[i % 4].push([o.matrix.clone(), .72 + r(10) * .4, r(11)]); }
     gs.forEach((g, k) => { const im = new T.InstancedMesh(g, matRoca, L[k].length); L[k].forEach(([m, b, w], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c2.setRGB(b * (1 - w * .03), b, b * (1 + w * .04))); }); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; scene.add(im); });
   }
   await respira();
@@ -296,7 +306,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
           #include <shadowmap_vertex>
         }`,
       fragmentShader: SOMBRA_F + `varying float vK, vT, vA; varying vec3 vW; uniform vec3 uAmb, uLuz; uniform float uNieve, uLuzI, uNiebla; ${CIELO}
-        void main(){ vec3 g = mix(vec3(.20, .27, .09), vec3(.46, .56, .22), vK), s = mix(vec3(.34, .28, .13), vec3(.78, .68, .40), vK), c = mix(g, s, vT); float alti = vA / ${EX.toFixed(2)} + ${(BASE / 100).toFixed(1)}; ${COTA}
+        void main(){ vec3 g = mix(vec3(.17, .21, .10), vec3(.42, .47, .24), vK), s = mix(vec3(.32, .27, .15), vec3(.70, .62, .40), vK), c = mix(g, s, vT); float alti = vA / ${EX.toFixed(2)} + ${(BASE / 100).toFixed(1)}; ${COTA}
           c = mix(c, vec3(.88, .92, .98), smoothstep(cota - .6, cota + 1., alti) * (.25 + .6 * vK)); float so = getShadowMask(); vec3 V2 = vW - cameraPosition; float ds = length(V2); V2 /= ds;
           vec3 luz = uAmb * (.52 + .72 * vK) + uSolCol * so * (max(uSol.y, 0.) * .62 + .30 + .55 * pow(max(dot(V2, uSol), 0.), 4.) * vK) * (.45 + .55 * vK) * smoothstep(-.02, .12, uSol.y);
           float dl = distance(uLuz, vW); luz += vec3(1., .5, .2) * uLuzI * .75 / (1. + dl * dl * 1.5); c *= luz; c = mix(c, cielo(normalize(vec3(V2.x, max(V2.y, .015), V2.z))), 1. - exp(-pow(ds * uNiebla, 1.5))); ${SALE('c')} }` });
@@ -512,7 +522,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const sc = sol.shadow.camera, px = (sc.right - sc.left) / sol.shadow.mapSize.x * 4; foco.set(Math.round(foco.x / px) * px, Math.round(foco.y / px) * px, Math.round(foco.z / px) * px);
     sol.target.position.copy(foco); sol.position.copy(foco).addScaledVector(u.uSol.value, 16);
     hemi.color.copy(h.amb).convertSRGBToLinear().multiplyScalar(3.6 - h.noche * 1.3); hemi.groundColor.set('#6d6a4c').multiply(h.amb).convertSRGBToLinear().multiplyScalar(2.4); caminoU.uN.value = 1 - h.noche * .25;
-    nubes.forEach(s => { s.material.color.copy(h.hor).lerp(blanco, .5 * (1 - h.noche)).multiplyScalar(1 - h.noche * .55).convertSRGBToLinear(); s.material.opacity = h.nubesO * s.userData.o; });
+    nubes.forEach(s => { s.material.color.copy(h.hor).lerp(blanco, .5 * (1 - h.noche)).multiplyScalar(1 - h.noche * .55).convertSRGBToLinear(); s.material.opacity = h.nubesO * s.userData.o * .3; });
   };
 
   const pos = new T.Vector3(), mira = new T.Vector3(), v1 = new T.Vector3(), v2 = new T.Vector3(), q1 = new T.Vector3(), q2 = new T.Vector3();
@@ -580,9 +590,9 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const mRay = paso('uniform vec2 s; uniform float f; void main(){ vec2 d = (s - vU) / 26.; vec2 p = vU; vec3 c = vec3(0.); float w = 1.; for (int i = 0; i < 26; i++) { c += texture2D(t, p).rgb * w; w *= .945; p += d; } gl_FragColor = vec4(c * f / 14., 1.); }', { t: { value: null }, s: { value: new T.Vector2() }, f: { value: 0 } });
   const mFin = paso(`uniform sampler2D b, c2, r; uniform float uT, vi, rf; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){ vec3 c = texture2D(t, vU).rgb + texture2D(b, vU).rgb * .20 + texture2D(c2, vU).rgb * .22 + texture2D(r, vU).rgb * rf;
-      vec3 x = max(c - .55, 0.); c = min(c, .55) + .45 * (1. - exp(-x / .45));                         // las luces altas se doblan en vez de quemarse
+      c *= 1.0; c = clamp((c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14), 0., 1.);                // curva de película (ACES)
       c = mix(c * 12.92, 1.055 * pow(max(c, 0.0001), vec3(1. / 2.4)) - .055, step(.0031308, c));
-      c = mix(c, c * c * (3. - 2. * c), .20 * vi); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1. + .10 * vi); c += (vec3(.012, .004, -.012) * smoothstep(.35, .9, l) + vec3(-.006, .002, .014) * (1. - smoothstep(0., .4, l))) * vi;
+      c = mix(c, c * c * (3. - 2. * c), .10 * vi); float l = dot(c, vec3(.3, .59, .11)); c = mix(vec3(l), c, 1. - .06 * vi); c += (vec3(.012, .004, -.012) * smoothstep(.35, .9, l) + vec3(-.006, .002, .014) * (1. - smoothstep(0., .4, l))) * vi;
       vec2 q = vU - .5; c *= 1. - dot(q, q) * .42 * vi; c += (h(vU * 900. + fract(uT)) - .5) / 160.; gl_FragColor = vec4(c, 1.); }`, { t: { value: A0.texture }, b: { value: B1.texture }, c2: { value: C1.texture }, r: { value: R1.texture }, uT: u.uT, vi: { value: 1 }, rf: { value: 1 } });
   const pasa = (m, a, d) => { if (a) m.uniforms.t.value = a.texture; cuad.material = m; renderer.setRenderTarget(d); renderer.render(ps2, pc); };
   const borron = (a, b) => { const p = mBor.uniforms.px.value; p.set(1 / a.width, 0); pasa(mBor, a, b); p.set(0, 1 / a.height); pasa(mBor, b, a); };
