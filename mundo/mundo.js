@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=11';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=12';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -346,16 +346,32 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   }
 
   /* ---------- banderín ---------- */
-  const tela = lienzo(128, 128, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 128; i += 2) { g.fillStyle = `rgba(0,0,0,${.05 + (i % 4) * .02})`; g.fillRect(i, 0, 1, 128); g.fillRect(0, i, 128, 1); } }); tela.wrapS = tela.wrapT = T.RepeatWrapping;
-  const haceBandera = (alto, w, h) => {
-    const g = new T.Group(), met = mat('#dfe5ea', { metalness: .6, roughness: .35 }); malla(new T.CylinderGeometry(.006, .008, alto, 10), met, 0, alto / 2, 0, g); malla(new T.SphereGeometry(.014, 12, 10), met, 0, alto, 0, g);
-    const gt = new T.PlaneGeometry(w, h, 26, 10); gt.translate(w / 2, 0, 0); const m = mat('#ff7038', { side: T.DoubleSide, roughness: .7, emissive: lin('#7a2408'), emissiveIntensity: .5, map: tela });
-    malla(gt, m, 0, alto - h / 2 - .01, 0, g); const b = gt.attributes.position.array.slice();
-    g.userData.ondea = s => { const p = gt.attributes.position; for (let i = 0; i < p.count; i++) { const x = b[i * 3] / w, y = b[i * 3 + 1] / h; p.setZ(i, (Math.sin(x * 7 - s * 6 + y * 1.4) * .13 + Math.sin(x * 13 - s * 9.5 - y * 2) * .045) * h * Math.sqrt(Math.max(0, x))); p.setY(i, b[i * 3 + 1] * (1 - x * .12) - x * x * h * .10 + Math.sin(x * 6 - s * 5) * .02 * h * x); } p.needsUpdate = true; gt.computeVertexNormals(); };
+  // tela de nailon: trama, dobladillo cosido junto al mástil, costuras en los bordes y algo de desgaste en la punta
+  const tela = lienzo(512, 256, g => { const a = azar(21); g.fillStyle = '#d4461a'; g.fillRect(0, 0, 512, 256);
+    const gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, 'rgba(90,20,0,0)'); gr.addColorStop(.75, 'rgba(255,215,170,.06)'); gr.addColorStop(1, 'rgba(255,225,190,.16)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 512; i += 2) { g.fillStyle = `rgba(0,0,0,${.035 + a() * .03})`; g.fillRect(i, 0, 1, 256); }
+    for (let i = 0; i < 256; i += 2) { g.fillStyle = `rgba(255,255,255,${.02 + a() * .025})`; g.fillRect(0, i, 512, 1); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${a() < .5 ? '60,15,0' : '255,230,200'},${.03 + a() * .05})`; g.fillRect(a() * 512, a() * 256, 1 + a() * 3, 1); }
+    g.fillStyle = 'rgba(70,15,0,.30)'; g.fillRect(0, 0, 30, 256); g.fillStyle = 'rgba(255,240,220,.10)'; g.fillRect(4, 0, 6, 256);
+    g.strokeStyle = 'rgba(60,12,0,.45)'; g.lineWidth = 1.2; g.setLineDash([5, 4]); [[32, 0, 32, 256], [0, 6, 512, 6], [0, 250, 512, 250], [506, 0, 506, 256]].forEach(([x1, y1, x2, y2]) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }); });
+  tela.wrapS = tela.wrapT = T.ClampToEdgeWrapping;
+  const haceBandera = (alto, w, h, fu = 1) => {
+    const g = new T.Group(), met = mat('#c9ced3', { metalness: .75, roughness: .38 }); malla(new T.CylinderGeometry(.0055, .0075, alto, 12), met, 0, alto / 2, 0, g); malla(new T.SphereGeometry(.011, 12, 10), met, 0, alto + .004, 0, g);
+    const gt = new T.PlaneGeometry(w, h, 44, 14); gt.translate(w / 2, 0, 0);
+    const m = new T.MeshPhysicalMaterial({ color: 0xcfcfcf, map: tela, side: T.DoubleSide, roughness: .82, metalness: 0, sheen: .25, sheenRoughness: .5, sheenColor: new T.Color('#ffb48a') });
+    // luz que atraviesa la tela cuando el sol está detrás
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', 'outgoingLight += diffuseColor.rgb * diffuseColor.rgb * .04;\n#if NUM_DIR_LIGHTS > 0\n{ float tr = max(dot(-normal, directionalLights[0].direction), 0.); outgoingLight += diffuseColor.rgb * directionalLights[0].color * tr * tr * .16; }\n#endif\n#include <output_fragment>'); };
+    const mt = malla(gt, m, 0, alto - h / 2 - .012, 0, g); mt.castShadow = true; const b = gt.attributes.position.array.slice();
+    g.userData.ondea = s => { const p = gt.attributes.position; for (let i = 0; i < p.count; i++) { const x = Math.max(0, b[i * 3] / w), y = b[i * 3 + 1] / h, x2 = Math.pow(x, .85);
+        // onda que viaja del mástil a la punta, más un aleteo rápido y arrugas finas en el borde libre
+        const z = (Math.sin(x * 9 - s * 7.5 + y * 1.1) * .15 + Math.sin(x * 17 - s * 12.5 - y * 2.6) * .05 + Math.sin(x * 31 - s * 19 + y * 7) * .018 * x) * h * x2 * fu;
+        const fx = x - (Math.sin(x * 9 - s * 7.5) * .5 + .5) * .035 * x;                    // al ondear, la tela no se estira: se encoge un poco
+        p.setX(i, fx * w); p.setZ(i, z); p.setY(i, b[i * 3 + 1] * (1 - x * .06) - x * x * h * .16 + Math.sin(x * 7 - s * 6.2) * .035 * h * x + Math.sin(x * 23 - s * 15) * .01 * h * x * (y + .5)); }
+      p.needsUpdate = true; gt.computeVertexNormals(); };
     g.userData.ondea(0); return g;
   };
   const PARADAS = [.09, .235, .375, .515, .655];      // punto de la ruta de cada etapa
-  const banderas = PARADAS.map(t => { const c = ruta.getPointAt(t), d = ruta.getTangentAt(t), g = haceBandera(.5, .24, .14); g.position.set(c.x - d.z * -.2, 0, c.z + d.x * -.2); enSuelo(g.position, -.02); g.scale.setScalar(.001); scene.add(g); return g; });
+  const banderas = PARADAS.map(t => { const c = ruta.getPointAt(t), d = ruta.getTangentAt(t), g = haceBandera(.5, .24, .14, 1.4); g.position.set(c.x - d.z * -.2, 0, c.z + d.x * -.2); enSuelo(g.position, -.02); g.scale.setScalar(.001); scene.add(g); return g; });
 
   /* ---------- excursionista: malla con huesos ---------- */
   const yo = new T.Group(), H2 = {}, ESC = .27, palos = [];
@@ -464,7 +480,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   { const n = new DataView(cimaB).getUint32(0, true), b0 = 4 + n; JSON.parse(new TextDecoder().decode(new Uint8Array(cimaB, 4, n))).forEach(h => { if (h.n === 'datos') { Object.assign(CM, h); return; } let o = b0 + h.o; const g = new T.BufferGeometry(), q = new Uint16Array(cimaB, o, h.v * 4), p = new Float32Array(h.v * 3); o += h.v * 8;
     for (let i = 0; i < h.v; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = h.mn[k] + q[i * 4 + k] / 65535 * (h.mx[k] - h.mn[k]);
     g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(new Int8Array(cimaB, o, h.v * 4), 4, true)); o += h.v * 4; g.setAttribute('uv', new T.BufferAttribute(new Uint16Array(cimaB, o, h.v * 2), 2, true)); o += h.v * 4; g.setIndex(new T.BufferAttribute(new Uint16Array(cimaB, o, h.i), 1)); CM[h.n] = g; }); }
-  const cumbre = enSuelo(ruta.getPointAt(1)), gran = haceBandera(.74, .27, .17); cimaG.position.copy(cumbre);
+  const cumbre = enSuelo(ruta.getPointAt(1)), gran = haceBandera(.74, .27, .17, 1.6); cimaG.position.copy(cumbre);
   {
     const lisa = (i, an) => { const t = new T.Texture(i); t.flipY = false; t.encoding = T.sRGBEncoding; t.anisotropy = an; t.needsUpdate = true; return t; };
     // el panorama, en el infinito
@@ -548,7 +564,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     marcha = lerp(marcha, clamp(Math.abs(t - tPrev) * 1400), .12); tPrev = t; anda(t * LARGO, Math.max(p >= FIN ? 0 : .55, marcha) * (1 - tramo(p, FIN - .008, FIN)), clamp(pen * .9, 0, 1), s);
     u.uNieve.value = .12 + tramo(p, .3, .7) * .42;
     let i = 0; while (i < DIA.length - 2 && p > DIA[i + 1].p) i++; if (p > .66) foco.lerp(tienda, tramo(p, .66, .72)); { const h = hora(DIA[i], DIA[i + 1], tramo(p, DIA[i].p, DIA[i + 1].p)); h.p = p; pinta(h); }
-    banderas.forEach((b, k) => { const o = clamp((t - PARADAS[k] + .012) / .02), e = o <= 0 ? .001 : 1 + 2.7 * Math.pow(o - 1, 3) + 1.7 * Math.pow(o - 1, 2); b.scale.set(e, e, e); b.visible = o > 0; if (o > 0 && Math.abs(t - PARADAS[k]) < .12) b.userData.ondea(s + k); b.rotation.y = .6; });
+    banderas.forEach((b, k) => { const o = clamp((t - PARADAS[k] + .012) / .02), e = o <= 0 ? .001 : 1 + 2.7 * Math.pow(o - 1, 3) + 1.7 * Math.pow(o - 1, 2); b.scale.set(e, e, e); b.visible = o > 0; if (o > 0 && Math.abs(t - PARADAS[k]) < .12) b.userData.ondea(s + k); b.rotation.y = Math.atan2(cam.position.x - b.position.x, cam.position.z - b.position.z) + .75; });       // el viento la pone de tres cuartos
     // fuego, tienda y puertas
     const noche = suave(tramo(p, .6, .72)), par = .85 + Math.sin(s * 9) * .08 + Math.sin(s * 23) * .07; fuU.uF.value = noche; hog.visible = p > .45;
     hog.getWorldPosition(v1); v1.y += .22; const dentro = suave(tramo(p, .775, .85));
