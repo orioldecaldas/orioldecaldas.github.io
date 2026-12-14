@@ -5,7 +5,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=12';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=13';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -453,7 +453,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const l = (t, x, y, c, s = 38) => { cx.fillStyle = c; cx.font = `500 ${s}px "IBM Plex Mono",monospace`; cx.fillText(t, x, y); };
     const c1 = 'ls proyectos/', c2 = './abrir.sh', n1 = Math.floor(tramo(k, 0, .2) * c1.length), n2 = Math.floor(tramo(k, .5, .7) * c2.length);
     l('oriol@campamento:~$', 90, 190, '#5ec4b6'); l(c1.slice(0, n1) + (k < .24 ? '▍' : ''), 560, 190, '#eef2f5');
-    [['cimas/', 'mapa 3D de montañas'], ['lester/', 'asistente de voz'], ['mis-finanzas/', 'cuentas en el móvil'], ['mandotv/', 'mando para la tele']].forEach(([a, b], i) => { if (k > .26 + i * .05) { l(a, 90, 280 + i * 68, '#ff6b3d'); l(b, 560, 280 + i * 68, '#8b98a5'); } });
+    [['cimas/', 'mapa 3D de montañas'], ['mis-finanzas/', 'cuentas en el móvil'], ['lester/', 'asistente de voz'], ['mandotv/', 'mando para la tele']].forEach(([a, b], i) => { if (k > .26 + i * .05) { l(a, 90, 280 + i * 68, '#ff6b3d'); l(b, 560, 280 + i * 68, '#8b98a5'); } });
     if (k > .48) { l('oriol@campamento:~$', 90, 580, '#5ec4b6'); l(c2.slice(0, n2) + '▍', 560, 580, '#eef2f5'); }
     cx.globalAlpha = 1; tp.needsUpdate = true;
   };
