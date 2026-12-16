@@ -6,12 +6,13 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
   const cede = () => window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   const respira = () => document.hidden ? cede() : new Promise(r => setTimeout(r, 0));   // deja pintar a la página entre pasos (en una pestaña de fondo los temporizadores van a 1 por segundo)
+  let marca = 0; const sigue = async () => { if (performance.now() - marca > 6) { await pausa(); marca = performance.now(); } };   // deja pintar a la página cada ~6 ms de trabajo
   const pausa = () => document.hidden ? cede() : new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 40); });   // espera un fotograma (o 40 ms si el navegador frena los fotogramas)
-  const EX = 1.45, BASE = 1900, V = '?v=16';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=17';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
-  const cargaImg = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = base + n + V; });   // decode(): se descomprime fuera del hilo principal
+  const cargaImg = n => fetch(base + n + V).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => new Promise((ok, no) => { const i = new Image(); i.archivo = b; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = URL.createObjectURL(b); }));   // decode(): se descomprime fuera del hilo principal
   const cargaGz = n => fetch(base + n + V).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); });
   const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, iYo, iYoN, iCima, iNieve, iPiedra, iAlba, iDia, iOcaso, iSenda, iRocaN, obras, cimaB] = await Promise.all([
     fetch(base + 'datos.json' + V).then(r => { if (!r.ok) throw 0; return r.json(); }), cargaGz('relieve.bin'), cargaGz('persona.bin'),
@@ -673,20 +674,26 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     hijos.forEach(o => fijos.includes(o) || scene.remove(o));
     // la otra variante del suelo (con y sin ALTA) también se compila y se queda guardada: así bajar la calidad no congela la escena
     const otro = suelo.clone(); otro.defines = suelo.defines.ALTA ? {} : { ALTA: 1 }; const prueba = new T.Mesh(new T.PlaneGeometry(.01, .01), otro); prueba.frustumCulled = false; prueba.receiveShadow = true; mundo.sueloB = otro;
-    for (const o of [null, prueba, ...hijos.filter(o => !fijos.includes(o))]) { if (o) scene.add(o); renderer.compile(scene, cam); await pausa(); if (o === prueba) scene.remove(o); }
+    const avisa = renderer.debug.checkShaderErrors; renderer.debug.checkShaderErrors = false;   // sin esto, three espera a que acabe cada shader
+    for (const o of [null, prueba, ...hijos.filter(o => !fijos.includes(o))]) { if (o) scene.add(o); renderer.compile(scene, cam); await sigue(); if (o === prueba) scene.remove(o); }
     scene.children.sort((a, b) => hijos.indexOf(a) - hijos.indexOf(b));
     // espera a que el driver acabe cada shader sin bloquear la página
     const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile');
     for (const pr of renderer.info.programs) { const t0 = performance.now(); while (par && !gl.getProgramParameter(pr.program, par.COMPLETION_STATUS_KHR) && performance.now() - t0 < 500) await pausa(); await cede(); }
     scene.traverse(o => [].concat(o.material || []).forEach(m => { Object.values(m).forEach(mira); m.uniforms && Object.values(m.uniforms).forEach(x => mira(x && x.value)); }));
-    for (const t of tx) { renderer.initTexture(t); await pausa(); }
+    // las imágenes se descomprimen otra vez como ImageBitmap a partir del archivo, en otro hilo: subir un <img> a la tarjeta gráfica pasa por la CPU (hasta 200 ms la nieve)
+    const voltea = await (async () => { try { const c = document.createElement('canvas'); c.width = 1; c.height = 2; const x = c.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 1, 1); x.fillStyle = '#00f'; x.fillRect(0, 1, 1, 1);   // ¿sabe este navegador darle la vuelta?
+      const b = await createImageBitmap(c, { imageOrientation: 'flipY' }), d = document.createElement('canvas'); d.width = 1; d.height = 2; const y = d.getContext('2d'); y.drawImage(b, 0, 0); return y.getImageData(0, 0, 1, 1).data[2] > 128; } catch (e) { return false; } })();
+    const bm = await Promise.all([...tx].map(t => voltea && t.image instanceof HTMLImageElement ? createImageBitmap(t.image.archivo || t.image, { imageOrientation: t.flipY ? 'flipY' : 'none', premultiplyAlpha: t.premultiplyAlpha ? 'premultiply' : 'none' }).catch(() => null) : null));
+    [...tx].forEach((t, i) => { if (bm[i]) { t.image = bm[i]; t.flipY = false; t.needsUpdate = true; } });
+    for (const t of tx) { renderer.initTexture(t); await sigue(); }
     // cada objeto se dibuja una vez, aunque esté oculto o fuera de cámara: así su geometría ya está en la tarjeta gráfica
     // y el driver ha terminado de preparar su shader, y la primera subida después de recargar va igual que las siguientes
     const pr = new T.WebGLRenderTarget(64, 64), guarda = [];
     scene.traverse(o => { guarda.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
     const solo = hijos.filter(o => !fijos.includes(o));
-    for (const o of solo) { solo.forEach(x => x.visible = x === o); renderer.setRenderTarget(pr); renderer.render(scene, cam); await pausa(); }
-    guarda.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); renderer.setRenderTarget(null); pr.dispose(); }
+    for (const o of solo) { solo.forEach(x => x.visible = x === o); renderer.setRenderTarget(pr); renderer.render(scene, cam); await sigue(); }
+    guarda.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); renderer.setRenderTarget(null); pr.dispose(); renderer.debug.checkShaderErrors = avisa; }
   { let ms = await mide(); if (ms > 60) ponNivel(3); else if (ms > 24) ponNivel(2); else if (ms > 14) ponNivel(Math.max(1, nivel)); mundo.ms = ms; mundo.nivel = nivel; ps = null; await respira();
     for (const q of [0, .03, .08, .15, .25, .35, .45, .55, .65, .75, .85, .95]) { mundo.dibuja(q, 5 + q * 40); await pausa(); }
      mundo.dibuja(.73); await respira(); dibujaCima(1, 5); renderer.compile(scene, cam); await pausa(); await pausa(); mundo.dibuja(-1); ps = null; }
