@@ -7,7 +7,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const cede = () => window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   const respira = () => document.hidden ? cede() : new Promise(r => setTimeout(r, 0));   // deja pintar a la página entre pasos (en una pestaña de fondo los temporizadores van a 1 por segundo)
   const pausa = () => document.hidden ? cede() : new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 40); });   // espera un fotograma (o 40 ms si el navegador frena los fotogramas)
-  const EX = 1.45, BASE = 1900, V = '?v=14';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=15';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -637,10 +637,10 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const mundo = window.mundo = { tapa: false, p: 0, altura: 0, listo: true, rutaEn, alturaEn: p => muestra(...(c => [c.x, c.z])(ruta.getPointAt(rutaEn(p)))), info: renderer.info, scene, renderer, sol, suelo };
   mundo.dibuja = (p, s = 5) => { talla(); u.uT.value = s; yo.visible = sombra.visible = !(p >= 0 && p > .8); p >= 0 ? (ps = p, dibujaSubida(p, s)) : dibujaCima(1, s); encuadra(p >= 0 ? p : 0); cam.updateMatrixWorld(); suelta(); pintaTodo(p >= 0 ? tramo(p, .9, .96) : 0); };
   // niveles de calidad: 0 todo; 1 sin sombras de los montes; 2 sin sombras y menos hierba; 3 lo justo
-  const tope = Math.min(devicePixelRatio || 1, movil ? 1.5 : 1.75); let nivel = 0; matas.forEach(m => m.userData.n = m.geometry.instanceCount);
-  const ponNivel = n => { nivel = mundo.nivel = n; n ? delete suelo.defines.ALTA : suelo.defines.ALTA = 1; suelo.needsUpdate = true; const t = n || movil ? 1024 : 2048; if (sol.shadow.mapSize.x !== t) { sol.shadow.mapSize.setScalar(t); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } sol.castShadow = n < 2;
-    matas.forEach(m => m.geometry.instanceCount = Math.round(m.userData.n * [1, .8, .45, 0][n])); calidad = Math.min(tope, [9, 1.35, 1, .75][n]); W = 0; talla(); }; mundo.ponNivel = ponNivel;
-  const mide = async () => { const g = renderer.getContext(), px = new Uint8Array(4), una = () => { mundo.dibuja(.2); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; una(); await respira(); una(); let m = 1e9; for (let i = 0; i < 5; i++) { await respira(); const a = performance.now(); una(); m = Math.min(m, performance.now() - a); } return m; };
+  const tope = Math.min(devicePixelRatio || 1, 1.5); let nivel = 0; matas.forEach(m => m.userData.n = m.geometry.instanceCount);
+  const ponNivel = n => { nivel = mundo.nivel = n; n ? delete suelo.defines.ALTA : suelo.defines.ALTA = 1; suelo.needsUpdate = true; const t = n >= 2 ? 512 : n || movil ? 1024 : 2048; if (sol.shadow.mapSize.x !== t) { sol.shadow.mapSize.setScalar(t); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } }
+    matas.forEach(m => m.geometry.instanceCount = Math.round(m.userData.n * [1, .8, .45, 0][n])); calidad = Math.min(tope, [9, 1.25, 1, .75][n]); W = 0; talla(); }; mundo.ponNivel = ponNivel;
+  const mide = async () => { const g = renderer.getContext(), px = new Uint8Array(4), una = () => { mundo.dibuja(.04); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; una(); await respira(); una(); let m = 1e9; for (let i = 0; i < 5; i++) { await respira(); const a = performance.now(); una(); m = Math.min(m, performance.now() - a); } return m; };
   let ps = null, qs = 0, op = -1, antes = 0, nf = 0, suma = 0, previa = null, fijo = false;
   function cuadro(ms) {
     requestAnimationFrame(cuadro); const s = ms / 1000, vh = innerHeight;
@@ -651,8 +651,8 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     else if (rc.top < vh * .9) { modo = 2; o = suave(clamp((vh * .9 - rc.top) / (vh * .55))); }
     if (o !== op) { op = o; canvas.style.opacity = o.toFixed(3); canvas.style.visibility = o > 0 ? 'visible' : 'hidden'; }
     mundo.tapa = o > .985; mundo.modo = modo;
-    if (o <= 0) { ps = null; antes = 0; return; }
-    const dt = Math.min(.1, antes ? s - antes : .016); suma += dt; antes = s;
+    if (o <= 0) { ps = null; antes = 0; nf = suma = 0; return; }
+    const dt = Math.min(.1, antes ? s - antes : .016); antes = s; if (++nf > 20) suma += dt;
     const a = 1 - Math.exp(-dt * 9); raton.sx = lerp(raton.sx, raton.x, a * .4); raton.sy = lerp(raton.sy, raton.y, a * .4);
     ps = ps === null || Math.abs(ps - p) > .3 ? p : lerp(ps, p, a); qs = lerp(qs, q, a); mundo.p = ps;
     u.uT.value = s; nubes.forEach(n => { n.position.x = n.userData.x + Math.sin(s * .05 * n.userData.v * 4) * 5; });
@@ -660,9 +660,9 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     modo === 1 ? dibujaSubida(ps, s) : dibujaCima(qs, s);
     encuadra(modo === 1 ? ps : 0); cam.updateMatrixWorld(); suelta(); pintaTodo(modo === 1 ? tramo(ps, .9, .96) : 0);
     // si el equipo no llega a 40 fps, baja la resolución; si bajarla no ayuda (navegador limitado a 30 fps), la recupera
-    if (++nf === 60) { const media = suma / 60; nf = suma = 0;
+    if (nf === 65) { const media = suma / 45; nf = suma = 0;
       if (previa) { if (media > previa.t * .88) { ponNivel(previa.n); fijo = true; } previa = null; }
-      else if (!fijo && media > .025 && nivel < 3) { previa = { t: media, n: nivel }; ponNivel(nivel + 1); } }
+      else if (!fijo && media > .022 && nivel < 3) { previa = { t: media, n: nivel }; ponNivel(nivel + 1); } }
   }
   canvas.addEventListener('webglcontextlost', () => alFallar && alFallar());
   pinta(DIA[0]); if (movil) ponNivel(1); await respira();
@@ -671,7 +671,9 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   { const tx = new Set(), mira = v => { if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); };
     const hijos = scene.children.slice(), fijos = hijos.filter(o => { let l = false; o.traverse(x => { l = l || x.isLight; }); return l; });   // las luces se quedan: cambian el shader
     hijos.forEach(o => fijos.includes(o) || scene.remove(o));
-    for (const o of [null, ...hijos.filter(o => !fijos.includes(o))]) { if (o) scene.add(o); renderer.compile(scene, cam); await pausa(); }
+    // la otra variante del suelo (con y sin ALTA) también se compila y se queda guardada: así bajar la calidad no congela la escena
+    const otro = suelo.clone(); otro.defines = suelo.defines.ALTA ? {} : { ALTA: 1 }; const prueba = new T.Mesh(new T.PlaneGeometry(.01, .01), otro); prueba.frustumCulled = false; prueba.receiveShadow = true; mundo.sueloB = otro;
+    for (const o of [null, prueba, ...hijos.filter(o => !fijos.includes(o))]) { if (o) scene.add(o); renderer.compile(scene, cam); await pausa(); if (o === prueba) scene.remove(o); }
     scene.children.sort((a, b) => hijos.indexOf(a) - hijos.indexOf(b));
     // espera a que el driver acabe cada shader sin bloquear la página
     const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile');

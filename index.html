@@ -1019,7 +1019,7 @@ const topo = (() => {
 const alti = (() => {
   const box = $('#alti'), me = $('#altiMe'), fill = $('#altiFill'), num = $('#altiNum'), nm = $('#altiName'), pill = $('#pillNum'), prog = $('#prog');
   const secs = $$('main section[data-alt-name]');
-  let wps = [], max = 1, lastWp = null, wtT = 0;
+  let wps = [], max = 1, lastWp = null, wtT = 0, lastP = -1, lastTxt = '';
   const wpt = $('#wpt');
   function toastWp(w) {
     const alt = w.alt;
@@ -1051,15 +1051,17 @@ const alti = (() => {
       const tag = s.querySelector('[data-alt]'); if (tag) tag.textContent = `▲ ${alt.toLocaleString('es-ES')} m`;
     });
   }
-  layout(); addEventListener('resize', layout); addEventListener('load', layout);
+  const relayout = () => { layout(); lastP = -1; };
+  relayout(); addEventListener('resize', relayout); addEventListener('load', relayout);
   function update() {
     const p = clamp(S.y / max, 0, 1); S.prog = p;
     const alt = Math.round(altAt(S.y));
+    if (p === lastP) return; lastP = p;   // sin scroll no hay nada que cambiar
     me.style.bottom = (p * 100) + '%';
     fill.style.transform = `scaleY(${p})`;
     prog.style.transform = `scaleX(${p})`;
     const txt = alt.toLocaleString('es-ES') + ' m';
-    num.textContent = txt; pill.textContent = txt;
+    if (txt !== lastTxt) { lastTxt = txt; num.textContent = txt; pill.textContent = txt; }
     let cur = wps[0];
     wps.forEach(w => { const pass = p >= w.at - 0.001; w.btn.classList.toggle('pass', pass); if (pass) cur = w; });
     wps.forEach(w => w.btn.classList.toggle('cur-wp', w === cur));
@@ -1069,7 +1071,7 @@ const alti = (() => {
     lastWp = cur;
     box.classList.toggle('summit', p > 0.985);
   }
-  return { update, layout };
+  return { update, layout: relayout };
 })();
 
 /* ---------- cabecera ---------- */
@@ -1089,7 +1091,7 @@ const alti = (() => {
   addEventListener('scroll', pinta, { passive: true }); addEventListener('resize', pinta); pinta();
   const plano = () => { raiz.classList.remove('m3d'); $('#mundo').style.display = 'none'; alti.layout(); };
   const js = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=14'))
+  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=15'))
     .then(() => iniciarMundo({ base: 'mundo/', escena: sec, cima: $('#contacto'), alFallar: plano })).catch(e => { console.error(e); plano(); });
   document.readyState === 'complete' ? carga() : addEventListener('load', carga);
 })();
