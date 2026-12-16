@@ -80,7 +80,7 @@ const SK={
 function autoSky(){const d=new Date(),day=(d-new Date(d.getFullYear(),0,0))/864e5,dec=-.409*Math.cos(6.283*(day+10)/365),ha=Math.acos(clamp(-Math.tan(.723)*Math.tan(dec),-1,1))*3.82,noon=11.86-d.getTimezoneOffset()/60,h=d.getHours()+d.getMinutes()/60;
   const up=noon-ha,dn=noon+ha;return h<up-.7||h>dn+.8?'noche':h<up+.8?'alba':h>dn-1?'ocaso':'dia'}
 const MODES=['auto','alba','dia','ocaso','noche'];let mode=0,pal=SK[autoSky()],snow=false;
-const CARS=['#c9572c','#8a8f5a','#e6e0d0','#3d6fa8','#e3a62b','#6c7480'];let ci=0;
+const CARS=['#5f7a4e','#c9572c','#e6e0d0','#3d6fa8','#e3a62b','#6c7480'];let ci=0;
 try{const s=JSON.parse(localStorage.serra||'{}');mode=s.m|0;ci=s.c|0;snow=!!s.s}catch(e){}
 mode%=5;ci%=6;
 const save=()=>{try{localStorage.serra=JSON.stringify({m:mode,c:ci,s:gps?false:snow})}catch(e){}};
