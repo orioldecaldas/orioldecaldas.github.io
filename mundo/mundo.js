@@ -7,7 +7,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const cede = () => window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
   const respira = () => document.hidden ? cede() : new Promise(r => setTimeout(r, 0));   // deja pintar a la página entre pasos (en una pestaña de fondo los temporizadores van a 1 por segundo)
   const pausa = () => document.hidden ? cede() : new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 40); });   // espera un fotograma (o 40 ms si el navegador frena los fotogramas)
-  const EX = 1.45, BASE = 1900, V = '?v=15';                            // EX: exageración vertical
+  const EX = 1.45, BASE = 1900, V = '?v=16';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
@@ -679,7 +679,16 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile');
     for (const pr of renderer.info.programs) { const t0 = performance.now(); while (par && !gl.getProgramParameter(pr.program, par.COMPLETION_STATUS_KHR) && performance.now() - t0 < 500) await pausa(); await cede(); }
     scene.traverse(o => [].concat(o.material || []).forEach(m => { Object.values(m).forEach(mira); m.uniforms && Object.values(m.uniforms).forEach(x => mira(x && x.value)); }));
-    for (const t of tx) { renderer.initTexture(t); await pausa(); } }
-  { let ms = await mide(); if (ms > 60) ponNivel(3); else if (ms > 24) ponNivel(2); else if (ms > 14) ponNivel(Math.max(1, nivel)); mundo.ms = ms; mundo.nivel = nivel; ps = null; await respira(); mundo.dibuja(.73); await respira(); dibujaCima(1, 5); renderer.compile(scene, cam); await pausa(); await pausa(); mundo.dibuja(-1); ps = null; }
+    for (const t of tx) { renderer.initTexture(t); await pausa(); }
+    // cada objeto se dibuja una vez, aunque esté oculto o fuera de cámara: así su geometría ya está en la tarjeta gráfica
+    // y el driver ha terminado de preparar su shader, y la primera subida después de recargar va igual que las siguientes
+    const pr = new T.WebGLRenderTarget(64, 64), guarda = [];
+    scene.traverse(o => { guarda.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+    const solo = hijos.filter(o => !fijos.includes(o));
+    for (const o of solo) { solo.forEach(x => x.visible = x === o); renderer.setRenderTarget(pr); renderer.render(scene, cam); await pausa(); }
+    guarda.forEach(([o, v, f]) => { o.visible = v; o.frustumCulled = f; }); renderer.setRenderTarget(null); pr.dispose(); }
+  { let ms = await mide(); if (ms > 60) ponNivel(3); else if (ms > 24) ponNivel(2); else if (ms > 14) ponNivel(Math.max(1, nivel)); mundo.ms = ms; mundo.nivel = nivel; ps = null; await respira();
+    for (const q of [0, .03, .08, .15, .25, .35, .45, .55, .65, .75, .85, .95]) { mundo.dibuja(q, 5 + q * 40); await pausa(); }
+     mundo.dibuja(.73); await respira(); dibujaCima(1, 5); renderer.compile(scene, cam); await pausa(); await pausa(); mundo.dibuja(-1); ps = null; }
   requestAnimationFrame(cuadro); alListo && alListo(mundo);
 };
