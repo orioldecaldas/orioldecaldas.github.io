@@ -1089,7 +1089,7 @@ const alti = (() => {
   addEventListener('scroll', pinta, { passive: true }); addEventListener('resize', pinta); pinta();
   const plano = () => { raiz.classList.remove('m3d'); $('#mundo').style.display = 'none'; alti.layout(); };
   const js = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=13'))
+  const carga = () => js('https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js').then(() => js('mundo/mundo.js?v=14'))
     .then(() => iniciarMundo({ base: 'mundo/', escena: sec, cima: $('#contacto'), alFallar: plano })).catch(e => { console.error(e); plano(); });
   document.readyState === 'complete' ? carga() : addEventListener('load', carga);
 })();
@@ -1178,8 +1178,9 @@ const lester = (() => {
     if (started) return; started = true;
     msgs.forEach((m, i) => setTimeout(() => m.classList.add('show'), 400 + i * 950));
   });
-  let level = 0.15;
+  let level = 0.15, vis = false; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(wave);
   function update(t) {
+    if (!vis) return;   // fuera de pantalla no se toca el DOM
     const target = clamp(0.12 + P.speed / 35, 0.12, 1);
     level = lerp(level, target, 0.12);
     bars.forEach((b, i) => {
@@ -1298,7 +1299,17 @@ if (buzon.showModal) {
 /* ---------- bucle principal ---------- */
 const tilt = $('#tilt'), pring = $('#pring'), ghosts = $$('.proj .ghost'), parPhones = $$('[data-par]'), tls = $$('.tl');
 let lastTopo = 0, ang = 210, hdrHidden = false;
+// solo se animan las piezas que están cerca de la pantalla
+const enVista = new Set(), vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? enVista.add(e.target) : enVista.delete(e.target)), { rootMargin: '30% 0px' });
+marq.forEach(m => vio.observe(m.row)); ghosts.forEach(g => vio.observe(g.parentNode)); parPhones.forEach(p => vio.observe(p));
+const tlLis = tls.map(tl => $$('li', tl));
 function frame(t) {
+  // todas las medidas antes de escribir estilos, para que el navegador no recalcule la página varias veces por fotograma
+  const vh = innerHeight, enHero = fine && !reduce && S.y < vh;
+  const rLet = enHero ? letters.map(c => c.parentNode.getBoundingClientRect()) : null;
+  const rGh = reduce ? null : ghosts.map(g => enVista.has(g.parentNode) ? g.parentNode.getBoundingClientRect().top : null);
+  const rPh = reduce ? null : parPhones.map(p => enVista.has(p) ? p.getBoundingClientRect() : null);
+  const rTl = tls.map((tl, i) => [tl.getBoundingClientRect(), tlLis[i].map(li => li.getBoundingClientRect().top)]);
   // ratón suavizado y velocidad
   const dx = P.x - P.lastX, dy = P.y - P.lastY; P.lastX = P.x; P.lastY = P.y;
   P.speed = lerp(P.speed, Math.hypot(dx, dy), 0.2);
@@ -1312,12 +1323,12 @@ function frame(t) {
     ring.style.transform = `translate(${ringP.x}px, ${ringP.y}px)`;
     mglow.style.transform = `translate(${P.sx}px, ${P.sy}px)`;
     // retrato 3D
-    if (S.y < innerHeight) {
+    if (enHero) {
       const nx = P.sx / innerWidth - .5, ny = P.sy / innerHeight - .5;
       tilt.style.transform = `rotateY(${nx * 16}deg) rotateX(${-ny * 14}deg)`;
       // letras del nombre que se apartan del ratón
-      for (const c of letters) {
-        const r = c.parentNode.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      for (const [k, c] of letters.entries()) {
+        const r = rLet[k], cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         const ddx = cx - P.x, ddy = cy - P.y, d = Math.hypot(ddx, ddy), f = Math.max(0, 1 - d / 220);
         c.style.transform = f > 0 ? `translate(${(ddx / (d || 1)) * f * 26}px, ${(ddy / (d || 1)) * f * 20}px) rotate(${(ddx / (d || 1)) * f * 8}deg)` : '';
         c.classList.toggle('hot', f > .35);
@@ -1342,21 +1353,22 @@ function frame(t) {
   if (!reduce) {
     // marquesina: más rápida e inclinada según la velocidad del scroll
     marq.forEach(m => {
+      if (!enVista.has(m.row)) return;
       m.x += (0.35 + Math.abs(S.vel) * 0.08) * m.dir;
       const half = m.row.scrollWidth / 2;
       if (m.x <= -half) m.x += half; if (m.x > 0) m.x -= half;
       m.row.style.transform = `translateX(${m.x}px)`;
     });
     // números fantasma y móviles con parallax
-    ghosts.forEach(g => { const r = g.parentNode.getBoundingClientRect(); g.style.transform = `translateY(${(r.top - innerHeight / 2) * -0.18}px)`; });
-    parPhones.forEach(p => { const r = p.getBoundingClientRect(); p.style.transform = `translateY(${(r.top + r.height / 2 - innerHeight / 2) * +p.dataset.par}px) rotate(${+p.dataset.par > 0 ? 3 : -4}deg)`; });
+    ghosts.forEach((g, i) => { const top = rGh[i]; if (top !== null) g.style.transform = `translateY(${(top - vh / 2) * -0.18}px)`; });
+    parPhones.forEach((p, i) => { const r = rPh[i]; if (r) p.style.transform = `translateY(${(r.top + r.height / 2 - innerHeight / 2) * +p.dataset.par}px) rotate(${+p.dataset.par > 0 ? 3 : -4}deg)`; });
   }
 
   // línea de la trayectoria que se dibuja con el scroll
-  tls.forEach(tl => {
-    const r = tl.getBoundingClientRect(), p = clamp((innerHeight * .65 - r.top) / r.height, 0, 1);
-    tl.style.setProperty('--p', p);
-    $$('li', tl).forEach(li => { const lr = li.getBoundingClientRect(); li.classList.toggle('lit', lr.top < innerHeight * .65); });
+  tls.forEach((tl, i) => {
+    const [r, tops] = rTl[i], p = clamp((vh * .65 - r.top) / r.height, 0, 1);
+    if (tl._p !== p) { tl._p = p; tl.style.setProperty('--p', p); }
+    tlLis[i].forEach((li, k) => li.classList.toggle('lit', tops[k] < vh * .65));
   });
 
   lester.update(t);

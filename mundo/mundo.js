@@ -4,12 +4,14 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const T = window.THREE, movil = innerWidth < 820 || matchMedia('(pointer: coarse)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
   const tramo = (p, a, b) => clamp((p - a) / (b - a)), suave = t => t * t * (3 - 2 * t);
-  const respira = () => new Promise(r => setTimeout(r, 0));            // deja pintar a la página entre pasos
-  const EX = 1.45, BASE = 1900, V = '?v=13';                            // EX: exageración vertical
+  const cede = () => window.scheduler && scheduler.yield ? scheduler.yield() : new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
+  const respira = () => document.hidden ? cede() : new Promise(r => setTimeout(r, 0));   // deja pintar a la página entre pasos (en una pestaña de fondo los temporizadores van a 1 por segundo)
+  const pausa = () => document.hidden ? cede() : new Promise(r => { requestAnimationFrame(() => r()); setTimeout(r, 40); });   // espera un fotograma (o 40 ms si el navegador frena los fotogramas)
+  const EX = 1.45, BASE = 1900, V = '?v=14';                            // EX: exageración vertical
   const canvas = document.getElementById('mundo');
 
   /* ---------- datos ---------- */
-  const cargaImg = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = base + n + V; });
+  const cargaImg = n => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = base + n + V; });   // decode(): se descomprime fuera del hilo principal
   const cargaGz = n => fetch(base + n + V).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); });
   const [datos, buf, per, foto, iHierba, iRoca, iGrava, iAlt, iPinos, iNuria, iLona, iYo, iYoN, iCima, iNieve, iPiedra, iAlba, iDia, iOcaso, iSenda, iRocaN, obras, cimaB] = await Promise.all([
     fetch(base + 'datos.json' + V).then(r => { if (!r.ok) throw 0; return r.json(); }), cargaGz('relieve.bin'), cargaGz('persona.bin'),
@@ -46,7 +48,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const dRuta = (x, z) => { let m = 1e9, k = 0; for (let i = 0; i <= NS; i += 10) { const d = (rs[i][0] - x) ** 2 + (rs[i][1] - z) ** 2; if (d < m) { m = d; k = i; } }
     for (let i = Math.max(0, k - 10), f = Math.min(NS, k + 10); i <= f; i++) { const d = (rs[i][0] - x) ** 2 + (rs[i][1] - z) ** 2; if (d < m) { m = d; k = i; } }
     const r = rs[k]; return Math.sqrt(m) * (((x - r[0]) * r[3] - (z - r[1]) * r[2]) < 0 ? -1 : 1); };   // con signo: lado del camino
-  const DN = 241, dG = new Float32Array(DN * DN); for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) dG[j * DN + i] = Math.abs(dRuta(i * .5 - 60, j * .5 - 60));
+  await respira(); const DN = 241, dG = new Float32Array(DN * DN); for (let j = 0; j < DN; j++) for (let i = 0; i < DN; i++) dG[j * DN + i] = Math.abs(dRuta(i * .5 - 60, j * .5 - 60));
   const bil = (g, n, u, x, z) => { const fx = clamp((x + 60) / u, 0, n - 1.001), fz = clamp((z + 60) / u, 0, n - 1.001), i = fx | 0, j = fz | 0, a = fx - i, b = fz - j, k = j * n + i; return (g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + n] * (1 - a) + g[k + n + 1] * a) * b; };
   await respira();
 
@@ -70,9 +72,10 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const n = movil ? 321 : 641, c = 120 / (n - 1), h = new Float32Array(n * n);
     for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) h[j * n + i] = Y(muestra(i * c - 60, j * c - 60)); if (j % 80 === 0) await respira(); }
     const pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), dr = new Float32Array(n * n), ix = [], fino = [], R = movil ? 3.2 : 5, v = new T.Vector3();
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = j * n + i; pos.set([i * c - 60, h[k], j * c - 60], k * 3);
-      v.set(h[j * n + Math.max(0, i - 1)] - h[j * n + Math.min(n - 1, i + 1)], 2 * c, h[Math.max(0, j - 1) * n + i] - h[Math.min(n - 1, j + 1) * n + i]).normalize(); nor.set([v.x, v.y, v.z], k * 3); dr[k] = 9; }
-    for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) { const k = j * n + i, d = bil(dG, DN, .5, (i + .5) * c - 60, (j + .5) * c - 60); if (d < R) fino.push(i, j); if (d > R - c * 1.2) ix.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); }
+    for (let j = 0; j < n; j++) { for (let i = 0; i < n; i++) { const k = j * n + i, k3 = k * 3; pos[k3] = i * c - 60; pos[k3 + 1] = h[k]; pos[k3 + 2] = j * c - 60;
+      v.set(h[j * n + Math.max(0, i - 1)] - h[j * n + Math.min(n - 1, i + 1)], 2 * c, h[Math.max(0, j - 1) * n + i] - h[Math.min(n - 1, j + 1) * n + i]).normalize(); nor[k3] = v.x; nor[k3 + 1] = v.y; nor[k3 + 2] = v.z; dr[k] = 9; }
+      if (j % 160 === 0) await respira(); }
+    for (let j = 0; j < n - 1; j++) { if (j % 160 === 0) await respira(); for (let i = 0; i < n - 1; i++) { const k = j * n + i, d = bil(dG, DN, .5, (i + .5) * c - 60, (j + .5) * c - 60); if (d < R) fino.push(i, j); if (d > R - c * 1.2) ix.push(k, k + n, k + 1, k + 1, k + n, k + n + 1); } }
     const hazGeo = (p, nn, d, ii) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('normal', new T.BufferAttribute(nn, 3)); g.setAttribute('dr', new T.BufferAttribute(d, 1)); g.setIndex(new T.BufferAttribute(new Uint32Array(ii), 1)); geos.push(g); };
     hazGeo(pos, nor, dr, ix); await respira();
     // junto al camino, malla fina
@@ -314,7 +317,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
           vec3 luz = uAmb * (.52 + .72 * vK) + uSolCol * so * (max(uSol.y, 0.) * .62 + .30 + .55 * pow(max(dot(V2, uSol), 0.), 4.) * vK) * (.45 + .55 * vK) * smoothstep(-.02, .12, uSol.y);
           float dl = distance(uLuz, vW); luz += vec3(1., .5, .2) * uLuzI * .75 / (1. + dl * dl * 1.5); c *= luz; c = mix(c, cielo(normalize(vec3(V2.x, max(V2.y, .015), V2.z))), 1. - exp(-pow(ds * uNiebla, 1.5))); ${SALE('c')} }` });
     const N = movil ? 9000 : 42000, TR = 44, cubos = Array.from({ length: TR }, () => []), r = azar(99);
-    for (let i = 0; i < N; i++) { const t = r() * .93, c = ruta.getPointAt(t), an = r() * 6.28, d = .07 + Math.pow(r(), 1.5) * (movil ? 2 : 3.4), x = c.x + Math.cos(an) * d, z = c.z + Math.sin(an) * d, n2 = rui(x * .37 + .3, z * .37 + .3), n1 = rui(x * .11, z * .11); if (Math.abs(dRuta(x, z)) < .07 || Math.hypot(x - tienda.x, z - tienda.z) < 1.5) continue;
+    for (let i = 0; i < N; i++) { if (i % 10000 === 9999) await respira(); const t = r() * .93, c = ruta.getPointAt(t), an = r() * 6.28, d = .07 + Math.pow(r(), 1.5) * (movil ? 2 : 3.4), x = c.x + Math.cos(an) * d, z = c.z + Math.sin(an) * d, n2 = rui(x * .37 + .3, z * .37 + .3), n1 = rui(x * .11, z * .11); if (Math.abs(dRuta(x, z)) < .07 || Math.hypot(x - tienda.x, z - tienda.z) < 1.5) continue;
       const h = muestra(x, z); if (n2 * .55 + n1 * .35 + suave(clamp((h - 2250) / 550)) * .36 > .56 + r() * .12) continue; const m = normalEn(x, z); if (m.y < .66 + r() * .1) continue; cubos[Math.min(TR - 1, Math.floor(t * TR))].push([x, Y(h) - .006, z, (.05 + r() * .055) * (1 - clamp((h - 2100) / 900) * .45), r() * 6.28, clamp(rui(x * .06, z * .06) * 1.1 - .25 + r() * .55)]); }
     cubos.forEach((L, i) => { if (!L.length) return; const g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('k', new T.Float32BufferAttribute(K, 1)); g.setIndex(I); g.setAttribute('iP', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(q => q.slice(0, 4))), 4)); g.setAttribute('iQ', new T.InstancedBufferAttribute(new Float32Array(L.flatMap(q => [q[4], q[5], 0, 0])), 4)); g.instanceCount = L.length;
       const m = new T.Mesh(g, gm); m.frustumCulled = false; m.receiveShadow = true; const c = ruta.getPointAt((i + .5) / TR); enSuelo(c); m.userData.c = c; scene.add(m); matas.push(m); });
@@ -443,19 +446,23 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
     const alu = mat('#aab2ba', { metalness: .55, roughness: .38 }); malla(caja(.36, .010, .23), alu, 0, .216, -1.125, camp); const tk = malla(new T.PlaneGeometry(.355, .222), new T.MeshStandardMaterial({ map: tec, roughness: .5, metalness: .2 }), 0, .2215, -1.125, camp); tk.rotation.x = -Math.PI / 2;
   }
   const PW = .36, PH = .225, pant = new T.Group(); pant.position.set(0, .222, -1.24); pant.rotation.x = -.16; camp.add(pant);
-  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1000; const cx = cv.getContext('2d'), tp = new T.CanvasTexture(cv); tp.anisotropy = 8; tp.encoding = T.sRGBEncoding; cx.scale(1.25, 1.25);
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 1000; const cx = cv.getContext('2d'), tp = new T.CanvasTexture(cv); tp.anisotropy = 8;   // lineal a propósito: subir un lienzo sRGB cuesta ~20 ms en Chrome; se decodifica en el shader cx.scale(1.25, 1.25);
   malla(caja(PW + .014, PH + .014, .007), mat('#1a1f24', { roughness: .4 }), 0, PH / 2 + .004, -.0055, pant);
-  const cristal = malla(new T.PlaneGeometry(PW, PH), new T.MeshBasicMaterial({ map: tp, toneMapped: false }), 0, PH / 2 + .004, .001, pant, false);
-  let textoPrev = -1;
+  const mCristal = new T.MeshBasicMaterial({ map: tp, toneMapped: false }), funde = { value: 0 };   // el fundido al fondo se hace aquí, sin redibujar el lienzo
+  mCristal.onBeforeCompile = sh => { sh.uniforms.uFunde = funde; sh.uniforms.uFondo = { value: lin('#0c1116') }; sh.fragmentShader = 'uniform float uFunde; uniform vec3 uFondo;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(pow(diffuseColor.rgb, vec3(2.2)), uFondo, uFunde);'); };
+  const cristal = malla(new T.PlaneGeometry(PW, PH), mCristal, 0, PH / 2 + .004, .001, pant, false);
+  let textoPrev = '';
   const pantalla = k => {   // terminal que se escribe con el scroll y acaba fundiéndose con el fondo de la web
-    const q = Math.round(k * 90); if (q === textoPrev) return; textoPrev = q;
-    cx.globalAlpha = 1; cx.fillStyle = '#0c1116'; cx.fillRect(0, 0, 1280, 800); cx.globalAlpha = 1 - tramo(k, .82, .98);
-    const l = (t, x, y, c, s = 38) => { cx.fillStyle = c; cx.font = `500 ${s}px "IBM Plex Mono",monospace`; cx.fillText(t, x, y); };
+    funde.value = tramo(k, .82, .98);
     const c1 = 'ls proyectos/', c2 = './abrir.sh', n1 = Math.floor(tramo(k, 0, .2) * c1.length), n2 = Math.floor(tramo(k, .5, .7) * c2.length);
+    const clave = [n1, k < .24, [0, 1, 2, 3].filter(i => k > .26 + i * .05).length, k > .48, n2].join();   // solo se redibuja si cambia el texto
+    if (clave === textoPrev) return; textoPrev = clave;
+    cx.fillStyle = '#0c1116'; cx.fillRect(0, 0, 1280, 800);
+    const l = (t, x, y, c, s = 38) => { cx.fillStyle = c; cx.font = `500 ${s}px "IBM Plex Mono",monospace`; cx.fillText(t, x, y); };
     l('oriol@campamento:~$', 90, 190, '#5ec4b6'); l(c1.slice(0, n1) + (k < .24 ? '▍' : ''), 560, 190, '#eef2f5');
     [['cimas/', 'mapa 3D de montañas'], ['mis-finanzas/', 'cuentas en el móvil'], ['lester/', 'asistente de voz'], ['mandotv/', 'mando para la tele']].forEach(([a, b], i) => { if (k > .26 + i * .05) { l(a, 90, 280 + i * 68, '#ff6b3d'); l(b, 560, 280 + i * 68, '#8b98a5'); } });
     if (k > .48) { l('oriol@campamento:~$', 90, 580, '#5ec4b6'); l(c2.slice(0, n2) + '▍', 560, 580, '#eef2f5'); }
-    cx.globalAlpha = 1; tp.needsUpdate = true;
+    tp.needsUpdate = true;
   };
   // hoguera: llamas dibujadas con ruido, leña y piedras
   const hog = new T.Group(); hog.position.set(1.15, 0, 1.05); camp.add(hog); const fuU = { uT: u.uT, uR: u.uR, uF: { value: 0 } };
@@ -633,7 +640,7 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   const tope = Math.min(devicePixelRatio || 1, movil ? 1.5 : 1.75); let nivel = 0; matas.forEach(m => m.userData.n = m.geometry.instanceCount);
   const ponNivel = n => { nivel = mundo.nivel = n; n ? delete suelo.defines.ALTA : suelo.defines.ALTA = 1; suelo.needsUpdate = true; const t = n || movil ? 1024 : 2048; if (sol.shadow.mapSize.x !== t) { sol.shadow.mapSize.setScalar(t); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } sol.castShadow = n < 2;
     matas.forEach(m => m.geometry.instanceCount = Math.round(m.userData.n * [1, .8, .45, 0][n])); calidad = Math.min(tope, [9, 1.35, 1, .75][n]); W = 0; talla(); }; mundo.ponNivel = ponNivel;
-  const mide = () => { const g = renderer.getContext(), px = new Uint8Array(4), una = () => { mundo.dibuja(.2); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; una(); una(); let m = 1e9; for (let i = 0; i < 5; i++) { const a = performance.now(); una(); m = Math.min(m, performance.now() - a); } return m; };
+  const mide = async () => { const g = renderer.getContext(), px = new Uint8Array(4), una = () => { mundo.dibuja(.2); g.bindFramebuffer(g.FRAMEBUFFER, null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); }; una(); await respira(); una(); let m = 1e9; for (let i = 0; i < 5; i++) { await respira(); const a = performance.now(); una(); m = Math.min(m, performance.now() - a); } return m; };
   let ps = null, qs = 0, op = -1, antes = 0, nf = 0, suma = 0, previa = null, fijo = false;
   function cuadro(ms) {
     requestAnimationFrame(cuadro); const s = ms / 1000, vh = innerHeight;
@@ -659,6 +666,18 @@ window.iniciarMundo = async function ({ base, escena, cima, alFallar, alListo })
   }
   canvas.addEventListener('webglcontextlost', () => alFallar && alFallar());
   pinta(DIA[0]); if (movil) ponNivel(1); await respira();
-  { let ms = mide(); if (ms > 60) ponNivel(3); else if (ms > 24) ponNivel(2); else if (ms > 14) ponNivel(Math.max(1, nivel)); mundo.ms = ms; mundo.nivel = nivel; ps = null; await respira(); mundo.dibuja(.73); mundo.dibuja(-1); ps = null; }
+  // antes del primer dibujo: se piden ya todos los shaders (el driver los compila en paralelo) y se suben las texturas
+  // de una en una, dejando pintar a la página entre medias; así el primer dibujo no congela la página casi un segundo
+  { const tx = new Set(), mira = v => { if (v && v.isTexture && !v.isRenderTargetTexture) tx.add(v); };
+    const hijos = scene.children.slice(), fijos = hijos.filter(o => { let l = false; o.traverse(x => { l = l || x.isLight; }); return l; });   // las luces se quedan: cambian el shader
+    hijos.forEach(o => fijos.includes(o) || scene.remove(o));
+    for (const o of [null, ...hijos.filter(o => !fijos.includes(o))]) { if (o) scene.add(o); renderer.compile(scene, cam); await pausa(); }
+    scene.children.sort((a, b) => hijos.indexOf(a) - hijos.indexOf(b));
+    // espera a que el driver acabe cada shader sin bloquear la página
+    const gl = renderer.getContext(), par = gl.getExtension('KHR_parallel_shader_compile');
+    for (const pr of renderer.info.programs) { const t0 = performance.now(); while (par && !gl.getProgramParameter(pr.program, par.COMPLETION_STATUS_KHR) && performance.now() - t0 < 500) await pausa(); await cede(); }
+    scene.traverse(o => [].concat(o.material || []).forEach(m => { Object.values(m).forEach(mira); m.uniforms && Object.values(m.uniforms).forEach(x => mira(x && x.value)); }));
+    for (const t of tx) { renderer.initTexture(t); await pausa(); } }
+  { let ms = await mide(); if (ms > 60) ponNivel(3); else if (ms > 24) ponNivel(2); else if (ms > 14) ponNivel(Math.max(1, nivel)); mundo.ms = ms; mundo.nivel = nivel; ps = null; await respira(); mundo.dibuja(.73); await respira(); dibujaCima(1, 5); renderer.compile(scene, cam); await pausa(); await pausa(); mundo.dibuja(-1); ps = null; }
   requestAnimationFrame(cuadro); alListo && alListo(mundo);
 };
